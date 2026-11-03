@@ -4,8 +4,8 @@
 #
 # Produces:
 #   1. 02_info/connectivity_covariates.csv  -> input for 14B_variance_partitioning.R
-#   2. 02_info/hydro_dist_pops.csv          -> fills the Hydro_km column that has
-#                                              been NA in Table_IBD_pairwise.csv
+#   2. 02_info/hydro_dist_pops.csv          -> pairwise marine distances, input of
+#                                              14C_ibd_marine.sh (isolation by distance)
 #
 # Does NOT use marmap / gdistance / lc.dist. Reads the ETOPO GeoTIFF with terra,
 # builds an 8-neighbour graph over marine cells with great-circle edge weights,
@@ -239,5 +239,4 @@ write.csv(round(M, 2), file.path(INFO, "hydro_dist_pops.csv"))
 
 cat("\nPairwise marine distances -> hydro_dist_pops.csv\n")
 cat(sprintf("Range: %.0f - %.0f km\n", min(M[M > 0]), max(M)))
-cat("\nNote: the isolation-by-distance analysis of the manuscript uses the\n")
-cat("distances of compute_hydro_distances.R (09_ibd.sh), not this matrix.\n")
+cat("\nThis matrix is the input of the isolation-by-distance analysis (14C_ibd_marine.sh).\n")

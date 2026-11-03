@@ -3,7 +3,7 @@
 #
 # Input : 24_mito/mito_all.fasta (16,659 bp per fish, already aligned; 12A)
 #         02_info/bamlists/<POP>.bamlist   (population of each sample)
-#         04_figures/triangle/Table_HybridIndex.csv (nuclear hybrid index)
+#         04_figures/triangle_sfs_v2/Table_HybridIndex_SFS.csv (nuclear hybrid index, 10K)
 # Kept  : 13 Kivalliq populations + JAY + LLS (Greenland removed; Dolly Varden
 #         used only to root the tree)
 # Steps : 1) diagnostic sites = positions where the Atlantic reference (LLS)
@@ -23,7 +23,7 @@ suppressPackageStartupMessages({ library(ape); library(data.table); library(ggpl
 OUT  <- "24_mito"
 FA   <- file.path(OUT, "mito_all.fasta")
 BLD  <- "02_info/bamlists"
-HIF  <- "04_figures/triangle/Table_HybridIndex.csv"
+HIF  <- Sys.getenv("HI_TABLE", "04_figures/triangle_sfs_v2/Table_HybridIndex_SFS.csv")
 FIX  <- 0.90       # within-reference frequency for a site to be diagnostic
 
 # same ID rule as 12A_mito_extract.sh

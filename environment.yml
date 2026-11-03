@@ -48,7 +48,6 @@ dependencies:
   # --- spatial (install together; see note above) --------------------------
   - r-sf
   - r-ggspatial
-  - r-marmap          # compute_hydro_distances.R only
   - r-terra           # 14A_marine_distances.R (bathymetry raster)
   - r-igraph          # 14A_marine_distances.R (least-cost marine paths)
 
@@ -61,7 +60,8 @@ dependencies:
   - bioconductor-genomicranges
 
   # --- command-line tools ------------------------------------------------
-  - samtools>=1.16    # 12A_mito_extract.sh (samtools consensus)
+  - samtools>=1.16    # 12A_mito_extract.sh (samtools consensus), 10I (faidx)
+  - mosdepth          # 20A_depth_mosdepth.sh
 
   # --- Python helpers (standard library only, but pin the interpreter) -----
   - python>=3.9

@@ -31,7 +31,10 @@ source(file.path(script_dir, "fig_common.R"))
 suppressPackageStartupMessages(library(sf))
 
 TABLE_DIR <- file.path(BASE_DIR, "99_tables", "main")
-IBD_DIR   <- file.path(BASE_DIR, "14_ibd")
+# IBD folder: 14_ibd_v2 = distances of 14A_marine_distances.R (PAM routed north,
+# site-to-coast snapping, HOR + 300 km). Override with IBD_DIR=... if needed.
+IBD_DIR   <- file.path(BASE_DIR, Sys.getenv("IBD_DIR", "14_ibd_v2"))
+PAM_COL   <- "#B2182B"   # pairs that include PAM (its drainage flows north)
 FIG_DIR   <- file.path(BASE_DIR, "99_figures", "heredity")
 ALPHA     <- 0.05
 
@@ -116,17 +119,28 @@ stats$txt <- sprintf("r = %.2f\n%s", stats$Mantel_r,
                             sprintf("p = %.2f", stats$Mantel_p)))
 sig <- as.character(stats$scope[stats$Mantel_p < ALPHA])
 col_map <- setNames(scopes$col, scopes$label)
+
+# Pairs that include PAM, highlighted in every panel
+ibd$pam <- ibd$Pop1 == "PAM" | ibd$Pop2 == "PAM"
+
+# Label only in the panels that contain pairs with PAM
+pam_lab <- data.frame(scope = factor(unique(as.character(ibd$scope[ibd$pam])), levels = levels(ibd$scope)),
+                      label = "\u25B2 pairs with PAM")
+
 p_d <- ggplot(ibd, aes(Hydro_km, Fst_lin, colour = scope)) +
-    geom_point(size = 0.9, alpha = 0.75) +
+    geom_point(data = ibd[!ibd$pam, ], size = 0.9, alpha = 0.75) +
+    geom_point(data = ibd[ibd$pam, ], colour = PAM_COL, shape = 17, size = 1.3) +
     geom_smooth(data = ibd[ibd$scope %in% sig, ], method = "lm", formula = y ~ x,
                 se = TRUE, linewidth = 0.5, alpha = 0.15,
                 aes(fill = scope)) +
     geom_text(data = stats, aes(x = -Inf, y = Inf, label = txt), inherit.aes = FALSE,
               hjust = -0.1, vjust = 1.2, size = 2.3, lineheight = 0.9) +
+    geom_text(data = pam_lab, aes(x = Inf, y = -Inf, label = label), inherit.aes = FALSE,
+              colour = PAM_COL, hjust = 1.05, vjust = -0.6, size = 2.1) +
     facet_wrap(~ scope, nrow = 1, scales = "free") +
     scale_colour_manual(values = col_map, guide = "none") +
     scale_fill_manual(values = col_map, guide = "none") +
-    labs(x = "Hydrographic distance (km)",
+    labs(x = "Marine distance (km)",
          y = expression(italic(F)[ST]/(1 - italic(F)[ST]))) +
     theme_hered() +
     theme(panel.border = element_rect(fill = NA, linewidth = 0.3))

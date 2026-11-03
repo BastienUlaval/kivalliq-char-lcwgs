@@ -67,9 +67,7 @@ export MIN_MAF=0.05          # Minimum allele frequency
 export PERCENT_IND=0.50      # Minimum proportion of individuals with data
 export MIN_DEPTH=1           # Minimum read depth per individual
 export MAX_DEPTH_FACTOR=8    # Max depth = N_IND * factor (removes paralogs/repeats)
-export PVAL_THRESHOLD=0.001  # ngsParalog deviant p-value (BH-corrected); also
-                              # reused as the SNP_pval for the triangle-plot
-                              # diagnostic SNP panel (10B_triangle_call_sites.sh)
+export PVAL_THRESHOLD=0.001  # ngsParalog deviant p-value (BH-corrected)
 
 # -----------------------------------------------------------------------------
 # LD PRUNING PARAMETERS
