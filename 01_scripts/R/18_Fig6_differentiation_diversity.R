@@ -11,6 +11,8 @@
 # (management-unit cards), the figure title, and the partial-Mantel block.
 # Four panels -> counts as one display item at Heredity.
 # Regression line drawn only where the Mantel test is significant (p < 0.05).
+# Naujaat panel: Mantel with and without PAM (PAM drains north into Committee
+# Bay); the line is fitted on the six populations without PAM.
 #
 # Inputs:
 #   <base_dir>/99_tables/main/Table_Diversity.csv   Pop, Region, pi
@@ -117,8 +119,35 @@ stats$scope <- factor(stats$label, levels = scopes$label)
 stats$txt <- sprintf("r = %.2f\n%s", stats$Mantel_r,
                      ifelse(stats$Mantel_p < 0.001, "p < 0.001",
                             sprintf("p = %.2f", stats$Mantel_p)))
+fmt_p <- function(p) ifelse(p < 0.001, "p < 0.001",
+                       ifelse(p < 0.01, sprintf("p = %.3f", p), sprintf("p = %.2f", p)))
+stats$txt <- sprintf("r = %.2f\n%s", stats$Mantel_r, fmt_p(stats$Mantel_p))
 sig <- as.character(stats$scope[stats$Mantel_p < ALPHA])
 col_map <- setNames(scopes$col, scopes$label)
+
+# Naujaat without PAM: PAM drains north into Committee Bay (Ross Inlet), so its
+# current marine route differs from the six populations that drain into
+# Repulse Bay. Both tests are shown; the regression line uses the six only.
+mantel_pairs <- function(d) {
+    pops <- sort(unique(c(d$Pop1, d$Pop2)))
+    f <- g <- matrix(0, length(pops), length(pops), dimnames = list(pops, pops))
+    for (i in seq_len(nrow(d))) {
+        f[d$Pop1[i], d$Pop2[i]] <- f[d$Pop2[i], d$Pop1[i]] <- d$Fst_lin[i]
+        g[d$Pop1[i], d$Pop2[i]] <- g[d$Pop2[i], d$Pop1[i]] <- d$Hydro_km[i]
+    }
+    set.seed(1)
+    vegan::mantel(as.dist(f), as.dist(g), permutations = 9999)
+}
+nj_lab <- scopes$label[scopes$group == "Naujaat"]
+nj_np  <- pw[pw$Comparison == "Naujaat" & pw$Pop1 != "PAM" & pw$Pop2 != "PAM", ]
+m_np   <- mantel_pairs(nj_np)
+cat(sprintf("Naujaat without PAM: r = %.3f, p = %.4f\n", m_np$statistic, m_np$signif))
+i_nj <- which(stats$group == "Naujaat")
+stats$txt[i_nj] <- sprintf("with PAM: r = %.2f, %s\nwithout PAM: r = %.2f, %s",
+                           stats$Mantel_r[i_nj], fmt_p(stats$Mantel_p[i_nj]),
+                           m_np$statistic, fmt_p(m_np$signif))
+sig <- setdiff(sig, nj_lab)
+nj_sig <- m_np$signif < ALPHA
 
 # Pairs that include PAM, highlighted in every panel
 ibd$pam <- ibd$Pop1 == "PAM" | ibd$Pop2 == "PAM"
@@ -127,10 +156,13 @@ ibd$pam <- ibd$Pop1 == "PAM" | ibd$Pop2 == "PAM"
 pam_lab <- data.frame(scope = factor(unique(as.character(ibd$scope[ibd$pam])), levels = levels(ibd$scope)),
                       label = "\u25B2 pairs with PAM")
 
+# Regression lines: all pairs in significant panels; Naujaat without PAM
+fit_dat <- rbind(ibd[ibd$scope %in% sig, ],
+                 if (nj_sig) ibd[ibd$scope == nj_lab & !ibd$pam, ])
 p_d <- ggplot(ibd, aes(Hydro_km, Fst_lin, colour = scope)) +
     geom_point(data = ibd[!ibd$pam, ], size = 0.9, alpha = 0.75) +
     geom_point(data = ibd[ibd$pam, ], colour = PAM_COL, shape = 17, size = 1.3) +
-    geom_smooth(data = ibd[ibd$scope %in% sig, ], method = "lm", formula = y ~ x,
+    geom_smooth(data = fit_dat, method = "lm", formula = y ~ x,
                 se = TRUE, linewidth = 0.5, alpha = 0.15,
                 aes(fill = scope)) +
     geom_text(data = stats, aes(x = -Inf, y = Inf, label = txt), inherit.aes = FALSE,
