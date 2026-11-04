@@ -32,10 +32,15 @@ zone_lab <- data.frame(region = factor(REGION_ORDER, levels = REGION_ORDER),
 
 # Place names (water in italic blue-grey, land in italic grey)
 place_lab <- data.frame(
-    name = c("Hudson Bay", "Wager Bay", "Roes Welcome\nSound", "Southampton\nIsland"),
-    lon  = c(-88.0, -88.9, -87.2, -84.3),
-    lat  = c( 62.3, 65.62, 64.75, 64.35),
-    type = c("water", "water", "water", "land"))
+    name = c("Hudson Bay", "Wager Bay", "Roes Welcome\nSound", "Southampton\nIsland",
+             "Committee\nBay"),
+    lon  = c(-88.0, -88.9, -87.2, -84.3, -86.9),
+    lat  = c( 62.3, 65.62, 64.75, 64.35, 68.2),
+    type = c("water", "water", "water", "land", "water"))
+# Ross Inlet: arm of Committee Bay that receives the PAM drainage (Toporama);
+# label to the west with a short leader to the head of the inlet
+ross <- data.frame(lon = -89.0, lat = 67.45, xend = -87.35, yend = 67.25,
+                   name = "Ross Inlet")
 # Chesterfield Inlet community (start of the marine leg to Baker Lake),
 # labelled next to its symbol
 chest <- data.frame(lon = -90.70, lat = 63.34, name = "Chesterfield Inlet")
@@ -46,6 +51,10 @@ p_main <- ggplot() +
     geom_text(data = place_lab, aes(lon, lat, label = name), size = 2.4,
               fontface = "italic", lineheight = 0.85,
               colour = ifelse(place_lab$type == "water", "#4A6F8A", "grey35")) +
+    geom_segment(data = ross, aes(lon + 0.95, lat - 0.04, xend = xend, yend = yend),
+                 colour = "#4A6F8A", linewidth = 0.25) +
+    geom_text(data = ross, aes(lon, lat, label = name), size = 2.4, fontface = "italic",
+              colour = "#4A6F8A", hjust = 0.5) +
     geom_point(data = chest, aes(lon, lat), shape = 18, size = 1.8, colour = "grey20") +
     geom_text(data = chest, aes(lon, lat, label = name), size = 2.4, fontface = "italic",
               colour = "grey20", hjust = 1, nudge_x = -0.2, nudge_y = 0.05) +
