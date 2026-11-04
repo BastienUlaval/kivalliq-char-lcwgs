@@ -51,7 +51,7 @@ manual_entry <- data.frame(
   Lon_mouth = c(-90.5847847,  -86.733333),
   Lat_mouth = c( 63.3731790,   66.516667),
   stringsAsFactors = FALSE)
-ACCESS_KM <- c(HOR = 0, NOP = 0, PAM = 0)   # no river length added
+ACCESS_KM <- c(HOR = 402, NOP = 0, PAM = 0)  # HOR: Baker Lake -> Chesterfield Inlet entrance (Google Earth); no river length for the others
 
 coords$entry_lon <- coords$Lon
 coords$entry_lat <- coords$Lat
