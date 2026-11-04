@@ -5,6 +5,7 @@
 #   suggested by X. Dallaire.
 #   (a) D(JAY, pop; LLS, DV) per population, +/- 3 SE (block jackknife)
 #   (b) Hybrid index (HI) per fish, population mean
+#   (a) and (b) list the populations vertically, sorted by increasing D
 #   (c) Triangle plot HI vs interancestry heterozygosity (IH), zoomed on
 #       HI 0-0.3, with the HWE expectation IH = 2 HI (1 - HI)
 #   (d) D vs mean HI per population
@@ -75,49 +76,40 @@ cs <- cor.test(tab$D, tab$HI, method = "spearman", exact = FALSE)
 cat(sprintf("D vs HI: Pearson r = %.3f (p = %.2g), Spearman rho = %.3f\n",
             ct$estimate, ct$p.value, cs$estimate))
 
-# Shared x axis for (a) and (b): geographic order, regions as background bands
-region_bands <- function() {
-    br <- data.frame(pop = factor(POP_ORDER_GEO, levels = POP_ORDER_GEO),
-                     region = factor(POP_REGION[POP_ORDER_GEO], levels = REGION_ORDER))
-    br$x <- as.integer(br$pop)
-    b <- aggregate(x ~ region, br, range)
-    data.frame(region = b$region, xmin = b$x[, 1] - 0.5, xmax = b$x[, 2] + 0.5)
-}
-bands <- region_bands()
-band_layer <- list(
-    scale_x_discrete(limits = POP_ORDER_GEO),   # discrete axis set first, so the bands can use numeric x
-    geom_rect(data = bands, aes(xmin = xmin, xmax = xmax, fill = region),
-              ymin = -Inf, ymax = Inf, alpha = 0.08, inherit.aes = FALSE))
+# Shared population axis for (a) and (b): populations listed vertically,
+# sorted by increasing D (lowest at the top), so the two panels line up
+D_ORDER <- as.character(tab[order(D), pop])
+pop_axis <- scale_y_discrete(limits = rev(D_ORDER))
+tab[, pop_d := factor(as.character(pop), levels = D_ORDER)]
+kiv[, pop_d := factor(as.character(pop), levels = D_ORDER)]
 
 # --- (a) D per population -------------------------------------------------------
-pa <- ggplot(tab, aes(pop, D, colour = region)) +
-    band_layer +
-    geom_hline(yintercept = 0, linewidth = 0.3, colour = "grey40") +
-    geom_errorbar(aes(ymin = D - 3 * SE, ymax = D + 3 * SE), width = 0, linewidth = 0.4) +
+pa <- ggplot(tab, aes(D, pop_d, colour = region)) +
+    geom_vline(xintercept = 0, linewidth = 0.3, colour = "grey40") +
+    geom_errorbarh(aes(xmin = D - 3 * SE, xmax = D + 3 * SE), height = 0, linewidth = 0.4) +
     geom_point(aes(shape = region), size = 1.8) +
+    pop_axis +
     scale_colour_manual(values = REGION_COLORS, name = NULL) +
-    scale_fill_manual(values = REGION_COLORS, guide = "none") +
     scale_shape_manual(values = REGION_SHAPES, name = NULL) +
-    scale_y_continuous(limits = c(0, NA), expand = expansion(mult = c(0, 0.05))) +
-    labs(x = NULL, y = "D(JAY, pop; LLS, DV)") +
+    scale_x_continuous(limits = c(0, NA), expand = expansion(mult = c(0, 0.05))) +
+    labs(y = NULL, x = "D(JAY, pop; LLS, DV)") +
     theme_hered() +
-    theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1),
-          legend.position = "none")
+    theme(legend.position = c(0.98, 0.98), legend.justification = c(1, 1),
+          legend.background = element_blank())
 
 # --- (b) HI per fish -----------------------------------------------------------
 set.seed(1)
-pb <- ggplot(kiv, aes(pop, HI)) +
-    band_layer +
-    geom_hline(yintercept = ref[pop == "JAY", HI], linetype = 2, linewidth = 0.3, colour = "grey30") +
-    geom_jitter(aes(colour = pop), width = 0.2, height = 0, size = 0.6, alpha = 0.7) +
+pb <- ggplot(kiv, aes(HI, pop_d)) +
+    geom_vline(xintercept = ref[pop == "JAY", HI], linetype = 2, linewidth = 0.3, colour = "grey30") +
+    geom_jitter(aes(colour = pop), width = 0, height = 0.2, size = 0.6, alpha = 0.7) +
     stat_summary(fun = mean, geom = "point", shape = 23, size = 1.8,
-                 fill = "white", colour = "black", stroke = 0.4) +
+                 fill = "white", colour = "black", stroke = 0.4,
+                 orientation = "y") +
+    pop_axis +
     scale_colour_manual(values = POP_COLORS, guide = "none") +
-    scale_fill_manual(values = REGION_COLORS, guide = "none") +
-    scale_y_continuous(limits = c(0, NA), expand = expansion(mult = c(0, 0.05))) +
-    labs(x = NULL, y = "Hybrid index (HI)") +
-    theme_hered() +
-    theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1))
+    scale_x_continuous(limits = c(0, NA), expand = expansion(mult = c(0, 0.05))) +
+    labs(y = NULL, x = "Hybrid index (HI)") +
+    theme_hered()
 
 # --- (c) Triangle plot, zoomed -------------------------------------------------
 hwe <- data.frame(HI = seq(0, HI_ZOOM, length.out = 200))
@@ -129,7 +121,7 @@ pc <- ggplot(kiv, aes(HI, IH)) +
     geom_line(data = hwe, linewidth = 0.4, colour = "black") +
     geom_point(data = jay, colour = "grey50", shape = 1, size = 0.9) +
     geom_point(aes(colour = pop), size = 0.8, alpha = 0.8) +
-    scale_colour_manual(values = POP_COLORS, breaks = POP_ORDER_GEO, name = NULL) +
+    scale_colour_manual(values = POP_COLORS, breaks = D_ORDER, name = NULL) +
     coord_cartesian(xlim = c(0, HI_ZOOM), ylim = c(0, 2 * HI_ZOOM * (1 - HI_ZOOM) * 1.05),
                     expand = FALSE) +
     labs(x = "Hybrid index (HI)", y = "Interancestry heterozygosity (IH)") +
