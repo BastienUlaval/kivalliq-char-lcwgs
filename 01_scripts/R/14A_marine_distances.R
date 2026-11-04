@@ -161,6 +161,17 @@ snap <- function(lon, lat) {
 }
 
 site_pts <- sites[pop != "HOR", .(name = pop, lon, lat)]
+# Optional river mouths (mouth-to-mouth distances, no river length added):
+# 02_info/site_mouths.csv with columns pop, mouth_lon, mouth_lat. Sites listed
+# there start their marine path at the mouth instead of the sampling point.
+MOUTHS <- file.path(INFO, "site_mouths.csv")
+if (file.exists(MOUTHS)) {
+  mo <- fread(MOUTHS)
+  mo <- mo[pop %in% site_pts$name & !is.na(mouth_lon) & !is.na(mouth_lat)]
+  for (i in seq_len(nrow(mo)))
+    site_pts[name == mo$pop[i], `:=`(lon = mo$mouth_lon[i], lat = mo$mouth_lat[i])]
+  cat("River mouths used for:", paste(mo$pop, collapse = ", "), "\n")
+}
 if (PAM_SOUTH) site_pts[name == "PAM", `:=`(lon = PAM_MOUTH_LON, lat = PAM_MOUTH_LAT)]
 pts <- rbind(
   site_pts,
