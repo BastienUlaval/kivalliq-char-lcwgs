@@ -24,15 +24,19 @@
 cd "${SLURM_SUBMIT_DIR:-$(pwd)}"
 source config/00_config.sh
 set +e
-OUT=14_ibd_v2; mkdir -p "$OUT"
+# SCENARIO=_PAMsouth reads 02_info/hydro_dist_pops_PAMsouth.csv (14A run with
+# PAM_SOUTH=1) and writes to 14_ibd_v2_PAMsouth/
+SCENARIO="${SCENARIO:-}"
+OUT=14_ibd_v2${SCENARIO}; mkdir -p "$OUT"
+export HYDRO_MAT="02_info/hydro_dist_pops${SCENARIO}.csv" OUT
 
 # matrix -> long format (Pop1, Pop2, Hydro_km)
 "$RSCRIPT" -e '
-m <- as.matrix(read.csv("02_info/hydro_dist_pops.csv", row.names = 1))
+m <- as.matrix(read.csv(Sys.getenv("HYDRO_MAT"), row.names = 1))
 p <- rownames(m); d <- NULL
 for (i in 1:(length(p) - 1)) for (j in (i + 1):length(p))
   d <- rbind(d, data.frame(Pop1 = p[i], Pop2 = p[j], Hydro_km = m[i, j]))
-write.csv(d, "14_ibd_v2/hydro_distances_14A.csv", row.names = FALSE)'
+write.csv(d, file.path(Sys.getenv("OUT"), "hydro_distances_14A.csv"), row.names = FALSE)'
 
 "$RSCRIPT" 01_scripts/R/ibd_analysis.R "${FST_DIR}/fst_results.tsv" "${INFO_DIR}" \
     "$OUT" "$OUT" "$OUT/hydro_distances_14A.csv"

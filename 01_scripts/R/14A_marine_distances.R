@@ -53,6 +53,25 @@ HOR_MOUTH_LON <- -90.70
 HOR_MOUTH_LAT <-  63.35
 HOR_RIVER_KM  <- 300
 
+# Alternative scenario (X. Dallaire): PAM once drained SOUTH into Repulse Bay,
+# before isostatic rebound reversed the drainage. PAM_SOUTH=1 routes PAM from a
+# southern mouth (PAM_MOUTH_LON / PAM_MOUTH_LAT, the mouth used in the old
+# marmap script) plus PAM_RIVER_KM of river. Outputs get the suffix "_PAMsouth"
+# so the main analysis (PAM routed north from its true position) is not
+# overwritten. Present it as a hypothetical palaeo-drainage scenario only.
+PAM_SOUTH    <- Sys.getenv("PAM_SOUTH", "0") == "1"
+PAM_RIVER_KM <- if (PAM_SOUTH) as.numeric(Sys.getenv("PAM_RIVER_KM", "64.24")) else 0
+if (PAM_SOUTH) {
+  PAM_MOUTH_LON <- as.numeric(Sys.getenv("PAM_MOUTH_LON", NA))
+  PAM_MOUTH_LAT <- as.numeric(Sys.getenv("PAM_MOUTH_LAT", NA))
+  if (is.na(PAM_MOUTH_LON) || is.na(PAM_MOUTH_LAT))
+    stop("PAM_SOUTH=1 needs PAM_MOUTH_LON and PAM_MOUTH_LAT (southern mouth)")
+  cat(sprintf("SCENARIO: PAM routed south from %.4f, %.4f + %.2f km of river\n",
+              PAM_MOUTH_LAT, PAM_MOUTH_LON, PAM_RIVER_KM))
+}
+SUFFIX_OUT <- if (PAM_SOUTH) "_PAMsouth" else ""
+river_km <- function(p) if (p == "HOR") HOR_RIVER_KM else if (p == "PAM") PAM_RIVER_KM else 0
+
 MAX_SNAP_WARN <- 30   # km; flag sites that land far from their true position
 
 # ---------------------------------------------------------------------------
@@ -141,8 +160,10 @@ snap <- function(lon, lat) {
   list(node = bnodes[i], km = d[i], lon = blon[i], lat = blat[i])
 }
 
+site_pts <- sites[pop != "HOR", .(name = pop, lon, lat)]
+if (PAM_SOUTH) site_pts[name == "PAM", `:=`(lon = PAM_MOUTH_LON, lat = PAM_MOUTH_LAT)]
 pts <- rbind(
-  sites[pop != "HOR", .(name = pop, lon, lat)],
+  site_pts,
   data.table(name = "HOR_mouth", lon = HOR_MOUTH_LON, lat = HOR_MOUTH_LAT),
   anchors[, .(name, lon, lat)])
 
@@ -202,7 +223,7 @@ out[, `:=`(d_HS = NA_real_, d_FH = NA_real_, freshwater_km = 0)]
 for (i in seq_len(nrow(out))) {
   p <- out$pop[i]
   src <- if (p == "HOR") "HOR_mouth" else p
-  extra <- if (p == "HOR") HOR_RIVER_KM else 0
+  extra <- river_km(p)
   out$d_HS[i] <- D[src, "HudsonStrait"] + extra
   out$d_FH[i] <- D[src, "FoxeBasin"]    + extra
   out$freshwater_km[i] <- extra
@@ -214,7 +235,7 @@ out[, d_diff := d_HS - d_FH]
 out[, marine_corridor_km := d_HS]
 out[, coast_km := freshwater_km]
 
-fwrite(out, file.path(INFO, "connectivity_covariates.csv"))
+fwrite(out, file.path(INFO, paste0("connectivity_covariates", SUFFIX_OUT, ".csv")))
 cat("\n=== connectivity_covariates.csv ===\n")
 print(out[, .(pop, region, lat, d_HS = round(d_HS), d_FH = round(d_FH),
               d_min = round(d_min), d_diff = round(d_diff))])
@@ -251,10 +272,12 @@ marine_pops <- setdiff(sites$pop, "HOR")
 pop_names <- c(marine_pops, "HOR_mouth")
 M <- D[pop_names, pop_names]
 rownames(M) <- colnames(M) <- c(marine_pops, "HOR")
-M["HOR", ] <- M["HOR", ] + HOR_RIVER_KM
-M[, "HOR"] <- M[, "HOR"] + HOR_RIVER_KM
+for (p in c("HOR", "PAM")) {
+  M[p, ] <- M[p, ] + river_km(p)
+  M[, p] <- M[, p] + river_km(p)
+}
 diag(M) <- 0
-write.csv(round(M, 2), file.path(INFO, "hydro_dist_pops.csv"))
+write.csv(round(M, 2), file.path(INFO, paste0("hydro_dist_pops", SUFFIX_OUT, ".csv")))
 
 cat("\nPairwise marine distances -> hydro_dist_pops.csv\n")
 cat(sprintf("Range: %.0f - %.0f km\n", min(M[M > 0]), max(M)))
