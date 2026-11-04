@@ -35,7 +35,7 @@ ZONES <- list(
                    town = c(-86.244657, 66.528295),
                    # bar order of the admixture plot (panel f) only; maps and
                    # PCA keep the geographic order of fig_common.R
-                   admix_order = c("SUP", "NOP", "PAM", "KGJ", "ITI", "TIN", "WHI")))
+                   admix_order = c("SUP", "TIN", "NOP", "PAM", "KGJ", "ITI", "WHI")))
 
 bm <- load_basemap(SHP_DIR, c(-93, -83), c(62, 68), tol = 0.002, rivers = TRUE)
 

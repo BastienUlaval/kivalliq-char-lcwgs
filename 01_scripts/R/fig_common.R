@@ -27,7 +27,7 @@ suppressPackageStartupMessages({
 # White Island to the northernmost lake (PAM). Edit here only.
 POP_ORDER_GEO <- c("HOR",
                    "CRB", "DIA", "MEL", "AUL", "AKL",
-                   "WHI", "ITI", "TIN", "KGJ", "SUP", "NOP", "PAM")
+                   "WHI", "ITI", "KGJ", "SUP", "TIN", "NOP", "PAM")
 
 POP_REGION <- c(HOR = "Baker Lake",
                 CRB = "Rankin Inlet", DIA = "Rankin Inlet", MEL = "Rankin Inlet",
