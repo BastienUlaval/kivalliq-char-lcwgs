@@ -8,7 +8,7 @@
 #   10H  merge anchor frequencies -> diagnostic_snps.tsv
 #   10I  thresholds 0.95/0.05, deviant masking, SNPs >= 50 kb apart,
 #        Arctic-polarised reference (Arctic allele = "ancestral")
-#   10J  one SFS per fish (ANGSD -doSaf 1 -anc ..., realSFS), genome-wide and
+#   10J  one SFS per fish (ANGSD -doSaf 5 -doMajorMinor 3, realSFS), genome-wide and
 #        per chromosome
 #   10K  HI = (f1 + 2 f2) / 2N, IH = f1 / N, 95% CI from 1,000 bootstrap
 #        replicates resampling chromosomes; triangle plot

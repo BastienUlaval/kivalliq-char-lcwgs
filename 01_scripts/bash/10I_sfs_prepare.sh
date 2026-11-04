@@ -24,7 +24,8 @@
 #   diag.sites (+ .bin/.idx)   chr  pos           (ANGSD -sites)
 #   diag.chrs                  chromosomes        (ANGSD -rf)
 #   diag_alleles.tsv           chr pos arctic atlantic freq_LLS freq_JAY
-#   arctic_anc.fa (+ .fai)     polarised reference (ANGSD -anc)
+#   diag_majmin.sites (+ idx)  chr pos arctic atlantic  (-doMajorMinor 3)
+#   arctic_anc.fa (+ .fai)     polarised reference (kept for the -doSaf 1 check)
 #
 # Options (environment variables):
 #   DIAG_HI / DIAG_LO   anchor thresholds (default 0.95 / 0.05)
@@ -156,6 +157,9 @@ PYEOF
 
 samtools faidx "$OUTDIR/arctic_anc.fa"
 ${ANGSD:-angsd} sites index "$OUTDIR/diag.sites"
+# chr pos major minor, with major = Arctic, minor = Atlantic (-doMajorMinor 3)
+tail -n +2 "$OUTDIR/diag_alleles.tsv" | cut -f1-4 > "$OUTDIR/diag_majmin.sites"
+${ANGSD:-angsd} sites index "$OUTDIR/diag_majmin.sites"
 
 echo "Diagnostic sites kept: $(wc -l < "$OUTDIR/diag.sites")"
 echo "Chromosomes:           $(wc -l < "$OUTDIR/diag.chrs")"

@@ -10,8 +10,11 @@
 # 10J_sfs_individual.sh - One SFS per individual at the diagnostic SNPs
 #
 # For one BAM (line SLURM_ARRAY_TASK_ID of triangle.popmap):
-#   ANGSD -doSaf 1 with -anc arctic_anc.fa  ->  site allele frequency
-#   likelihoods, "derived" = Atlantic allele
+#   ANGSD -doSaf 5 -doMajorMinor 3 with -sites chr pos arctic atlantic
+#   -> site allele frequency likelihoods polarised on the given major allele
+#   (Arctic), so the counted allele is the Atlantic one. Only these two
+#   alleles are considered: errors to a third base are not counted as
+#   Atlantic (they would be with -doSaf 1 -anc).
 #   realSFS (EM)  ->  expected number of sites with 0, 1 or 2 Atlantic copies
 #     - genome-wide            sfs/<id>.sfs
 #     - one per chromosome     sfs/<id>.<chr>.sfs   (blocks for the bootstrap)
@@ -36,14 +39,25 @@ BAM=$(cut -f1 <<< "$LINE"); POP=$(cut -f2 <<< "$LINE")
 ID=$(printf "%03d_%s" "$SLURM_ARRAY_TASK_ID" "$(basename "$BAM" | sed -E 's/\.bam$//; s/\..*$//')")
 echo "Task $SLURM_ARRAY_TASK_ID  pop=$POP  id=$ID  bam=$BAM"
 
+# Sites file with alleles (major = Arctic, minor = Atlantic). Built by 10I;
+# created here once (with a lock) if 10I is an older version.
+SITES="$OUTDIR/diag_majmin.sites"
+(
+  flock 9
+  if [[ ! -s "$SITES.idx" ]]; then
+    tail -n +2 "$OUTDIR/diag_alleles.tsv" | cut -f1-4 > "$SITES"
+    ${ANGSD:-angsd} sites index "$SITES"
+  fi
+) 9> "$OUTDIR/.majmin.lock"
+
 ${ANGSD:-angsd} \
     -i "$BAM" \
     -ref "$GENOME" \
-    -anc "$OUTDIR/arctic_anc.fa" \
-    -sites "$OUTDIR/diag.sites" \
+    -sites "$SITES" \
     -rf "$OUTDIR/diag.chrs" \
     -GL "$GL_MODEL" \
-    -doSaf 1 \
+    -doMajorMinor 3 \
+    -doSaf 5 \
     -minMapQ 30 -minQ 20 \
     -remove_bads 1 -uniqueOnly 1 \
     -nThreads "$SLURM_CPUS_PER_TASK" \
