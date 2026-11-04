@@ -169,9 +169,28 @@ if (any(duplicated(sn$node)))
 
 # --- Dijkstra --------------------------------------------------------------
 cat("\nComputing least-cost distances...\n")
-D <- distances(g, v = as.character(sn$node), to = as.character(sn$node),
-               algorithm = "dijkstra")
+# igraph refuses duplicated vertices in 'to': compute on unique cells, then expand
+u_nodes <- unique(as.character(sn$node))
+Du <- distances(g, v = u_nodes, to = u_nodes, algorithm = "dijkstra")
+idx <- match(as.character(sn$node), u_nodes)
+D <- Du[idx, idx, drop = FALSE]
 dimnames(D) <- list(sn$name, sn$name)
+
+# Two sites on the same cell would get 0 km. Use the great-circle distance
+# between their true positions instead (pts and sn are in the same order).
+gc_km <- function(lat1, lon1, lat2, lon2) {
+  r <- pi / 180
+  a <- sin((lat2 - lat1) * r / 2)^2 +
+       cos(lat1 * r) * cos(lat2 * r) * sin((lon2 - lon1) * r / 2)^2
+  2 * 6371 * asin(sqrt(a))
+}
+for (i in seq_len(nrow(sn))) for (j in seq_len(nrow(sn))) {
+  if (i != j && sn$node[i] == sn$node[j]) {
+    D[i, j] <- gc_km(pts$lat[i], pts$lon[i], pts$lat[j], pts$lon[j])
+    if (i < j) cat(sprintf("  same cell: %s - %s -> %.1f km (great-circle)\n",
+                           sn$name[i], sn$name[j], D[i, j]))
+  }
+}
 
 if (any(!is.finite(D)))
   stop("Infinite distances remain despite snapping to the largest component - ",
