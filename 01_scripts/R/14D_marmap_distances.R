@@ -11,10 +11,9 @@
 #     Repulse Bay, which was wrong.
 #   - No river / channel length is added (mouth-to-mouth distances; dispersal
 #     of anadromous charr happens at sea). ACCESS_KM below keeps the option.
-#   - Bathymetry: the ETOPO 2022 raster of 14A (1 arc-minute), which extends
-#     north to the Gulf of Boothia and Fury and Hecla Strait. The old marmap
-#     grid stopped at 68 N, so Committee Bay was closed and PAM could not be
-#     routed north.
+#   - Bathymetry: same NOAA grid at 0.5 arc-minute, but extended to 71 N /
+#     77 W. The old grid stopped at 68 N, so Committee Bay was closed and PAM
+#     could not be routed north (it connects via Fury and Hecla Strait).
 #
 # Output (14_ibd_marmap/):
 #   snap_QC.csv          entry point and snap displacement per population
@@ -26,9 +25,9 @@
 args <- commandArgs(trailingOnly = TRUE)
 BASE_DIR <- if (length(args) >= 1) args[1] else getwd()
 
-suppressPackageStartupMessages({ library(marmap); library(terra) })
+suppressPackageStartupMessages(library(marmap))
 
-TIF     <- Sys.getenv("BATHY_TIF", file.path(BASE_DIR, "02_info/bathy/kivalliq_etopo.tif"))
+RES_ARCMIN <- 0.5   # same resolution as compute_hydro_distances.R
 OUT_DIR <- file.path(BASE_DIR, "14_ibd_marmap")
 dir.create(OUT_DIR, showWarnings = FALSE, recursive = TRUE)
 SNAP_WARN_KM <- 10
@@ -70,20 +69,21 @@ hav_km <- function(lat1, lon1, lat2, lon2) {
   2 * 6371 * asin(sqrt(a))
 }
 
-# --- 3. Bathymetry: ETOPO raster -> marmap bathy -------------------------------
-cat("Reading", TIF, "\n")
-r <- rast(TIF)
-print(ext(r))
-# Keep the study area plus the northern route (Committee Bay, Gulf of Boothia,
-# Fury and Hecla Strait, Foxe Basin); a smaller grid keeps trans.mat light.
-r <- crop(r, ext(max(xmin(r), -99), min(xmax(r), -77), max(ymin(r), 61), min(ymax(r), 71)))
-print(ext(r))
-if (ymax(r) < 69.5)
-  stop("The raster stops at ", ymax(r), " N: the northern route of PAM ",
-       "(Gulf of Boothia, Fury and Hecla Strait, ~70 N) is not covered.")
-xyz <- as.data.frame(r, xy = TRUE, na.rm = FALSE)
-names(xyz) <- c("lon", "lat", "depth")
-bathy <- as.bathy(xyz)
+# --- 3. Bathymetry: NOAA ETOPO via marmap, 0.5 arc-minute (as before) ------
+# Same source and resolution as compute_hydro_distances.R, but extended north
+# to 71 N and east to 77 W, so that Committee Bay connects to the rest of the
+# sea through the Gulf of Boothia and Fury and Hecla Strait.
+BATHY_FILE <- file.path(OUT_DIR, "bathy_kivalliq_ext.csv")
+if (file.exists(BATHY_FILE)) {
+  cat("Reading cached bathymetry:", BATHY_FILE, "\n")
+  bathy <- read.bathy(BATHY_FILE, header = TRUE, sep = ",")
+} else {
+  cat("Downloading bathymetry from NOAA (res =", RES_ARCMIN, "arc-min) ...\n")
+  bathy <- getNOAA.bathy(lon1 = -99, lon2 = -77, lat1 = 61, lat2 = 71,
+                         resolution = RES_ARCMIN, keep = FALSE)
+  write.csv(as.xyz(bathy), BATHY_FILE, row.names = FALSE)
+}
+xyz <- as.xyz(bathy); names(xyz) <- c("lon", "lat", "depth")
 
 # --- 4. Snap every entry point to the nearest sea cell ------------------------
 sea <- xyz[is.finite(xyz$depth) & xyz$depth < 0, ]
