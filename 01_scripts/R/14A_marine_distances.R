@@ -61,9 +61,9 @@ sites <- data.table(
           "ITI","KGJ","NOP","PAM","SUP","TIN","WHI","HOR"),
   region = c(rep("Rankin",5), rep("Naujaat",7), "Baker"),
   lat = c(62.837, 62.812, 62.467, 62.833, 62.867,
-          66.312, 66.459, 66.633, 67.083, 66.383, 66.383, 65.967, 64.723),
+          66.312, 66.459, 66.633, 67.083, 66.383, 66.517, 65.967, 64.723),
   lon = c(-91.307, -91.370, -92.333, -92.444, -92.117,
-          -84.465, -85.254, -86.883, -87.056, -86.717, -84.440, -85.043, -97.934))
+          -84.465, -85.254, -86.883, -87.056, -86.717, -86.733, -85.043, -97.934))
 
 # Anchors: the two plausible entry routes for the Atlantic lineage into the
 # region. Placed in open channel, not against a shoreline.
