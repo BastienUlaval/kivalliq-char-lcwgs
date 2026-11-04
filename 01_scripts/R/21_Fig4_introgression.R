@@ -7,7 +7,8 @@
 #   (b) Hybrid index (HI) per fish, population mean
 #   (a) and (b) list the populations vertically, sorted by increasing D
 #   (c) Triangle plot HI vs interancestry heterozygosity (IH), zoomed on
-#       HI 0-0.3, with the HWE expectation IH = 2 HI (1 - HI)
+#       HI 0-0.3, with the HWE expectation IH = 2 HI (1 - HI); inset = full
+#       triangle with JAY and LLS (zoom area in red)
 #   (d) D vs mean HI per population
 #
 # Inputs:
@@ -79,15 +80,22 @@ cat(sprintf("D vs HI: Pearson r = %.3f (p = %.2g), Spearman rho = %.3f\n",
 # Shared population axis for (a) and (b): populations listed vertically,
 # sorted by increasing D (lowest at the top), so the two panels line up
 D_ORDER <- as.character(tab[order(D), pop])
-pop_axis <- scale_y_discrete(limits = rev(D_ORDER))
-tab[, pop_d := factor(as.character(pop), levels = D_ORDER)]
-kiv[, pop_d := factor(as.character(pop), levels = D_ORDER)]
+AXIS_ORDER <- c("JAY", D_ORDER)                # Arctic reference on top
+pop_axis <- scale_y_discrete(limits = rev(AXIS_ORDER))
+tab[, pop_d := factor(as.character(pop), levels = AXIS_ORDER)]
+# Kivalliq fish + JAY (reference shown in b and c)
+kivj <- hi[pop %in% AXIS_ORDER]
+kivj[, pop_d := factor(as.character(pop), levels = AXIS_ORDER)]
+COLS_J   <- c(POP_COLORS, JAY = "black")
+SHAPES_J <- c(setNames(rep(16, length(POP_COLORS)), names(POP_COLORS)), JAY = 4)
 
 # --- (a) D per population -------------------------------------------------------
 pa <- ggplot(tab, aes(D, pop_d, colour = region)) +
     geom_vline(xintercept = 0, linewidth = 0.3, colour = "grey40") +
     geom_errorbarh(aes(xmin = D - 3 * SE, xmax = D + 3 * SE), height = 0, linewidth = 0.4) +
     geom_point(aes(shape = region), size = 1.8) +
+    annotate("text", x = 0.005, y = "JAY", label = "H1 (Arctic reference)",
+             hjust = 0, size = 2.3, colour = "grey30") +
     pop_axis +
     scale_colour_manual(values = REGION_COLORS, name = NULL) +
     scale_shape_manual(values = REGION_SHAPES, name = NULL) +
@@ -99,14 +107,14 @@ pa <- ggplot(tab, aes(D, pop_d, colour = region)) +
 
 # --- (b) HI per fish -----------------------------------------------------------
 set.seed(1)
-pb <- ggplot(kiv, aes(HI, pop_d)) +
-    geom_vline(xintercept = ref[pop == "JAY", HI], linetype = 2, linewidth = 0.3, colour = "grey30") +
-    geom_jitter(aes(colour = pop), width = 0, height = 0.2, size = 0.6, alpha = 0.7) +
+pb <- ggplot(kivj, aes(HI, pop_d)) +
+    geom_jitter(aes(colour = pop, shape = pop), width = 0, height = 0.2, size = 0.6, alpha = 0.7) +
     stat_summary(fun = mean, geom = "point", shape = 23, size = 1.8,
                  fill = "white", colour = "black", stroke = 0.4,
                  orientation = "y") +
     pop_axis +
-    scale_colour_manual(values = POP_COLORS, guide = "none") +
+    scale_colour_manual(values = COLS_J, guide = "none") +
+    scale_shape_manual(values = SHAPES_J, guide = "none") +
     scale_x_continuous(limits = c(0, NA), expand = expansion(mult = c(0, 0.05))) +
     labs(y = NULL, x = "Hybrid index (HI)") +
     theme_hered()
@@ -114,19 +122,21 @@ pb <- ggplot(kiv, aes(HI, pop_d)) +
 # --- (c) Triangle plot, zoomed -------------------------------------------------
 hwe <- data.frame(HI = seq(0, HI_ZOOM, length.out = 200))
 hwe$IH <- 2 * hwe$HI * (1 - hwe$HI)
-edge <- data.frame(HI = c(0, HI_ZOOM), IH = c(0, 2 * HI_ZOOM))   # IH = 2 HI (F1 side)
+YMAX_C <- 2 * HI_ZOOM * (1 - HI_ZOOM) * 1.05
+edge <- data.frame(HI = c(0, YMAX_C / 2), IH = c(0, YMAX_C))      # IH = 2 HI (F1 side), stops at the top
 jay <- hi[pop == "JAY"]
-pc <- ggplot(kiv, aes(HI, IH)) +
+pc <- ggplot(kivj, aes(HI, IH)) +
     geom_line(data = edge, linetype = 2, linewidth = 0.3, colour = "grey50") +
     geom_line(data = hwe, linewidth = 0.4, colour = "black") +
-    geom_point(data = jay, colour = "grey50", shape = 1, size = 0.9) +
-    geom_point(aes(colour = pop), size = 0.8, alpha = 0.8) +
-    scale_colour_manual(values = POP_COLORS, breaks = D_ORDER, name = NULL) +
+    geom_point(aes(colour = pop, shape = pop), size = 0.8, alpha = 0.8) +
+    scale_colour_manual(values = COLS_J, breaks = AXIS_ORDER, name = NULL) +
+    scale_shape_manual(values = SHAPES_J, breaks = AXIS_ORDER, name = NULL) +
     coord_cartesian(xlim = c(0, HI_ZOOM), ylim = c(0, 2 * HI_ZOOM * (1 - HI_ZOOM) * 1.05),
-                    expand = FALSE) +
+                    expand = FALSE, clip = "off") +   # clip off: JAY crosses sit on the axes
     labs(x = "Hybrid index (HI)", y = "Interancestry heterozygosity (IH)") +
     theme_hered() +
-    guides(colour = guide_legend(ncol = 2, override.aes = list(size = 1.5, alpha = 1))) +
+    guides(colour = guide_legend(ncol = 2, override.aes = list(size = 1.5, alpha = 1)),
+           shape  = guide_legend(ncol = 2)) +
     theme(legend.position = c(0.98, 0.02),
           legend.justification = c(1, 0), legend.key.size = unit(2.5, "mm"),
           legend.background = element_blank())
@@ -157,8 +167,34 @@ pd <- ggplot(tab, aes(D, HI)) +
     theme(legend.position = c(0.98, 0.02),
           legend.justification = c(1, 0), legend.background = element_blank())
 
-fig4 <- (pa | pb) / (pc | pd) +
-    plot_annotation(tag_levels = "a") &
-    theme(plot.tag = element_text(face = "bold"))
+# Inset: full triangle (all fish, JAY and LLS), zoom area in red
+YMAX_ZOOM <- 2 * HI_ZOOM * (1 - HI_ZOOM) * 1.05
+hwe_full <- data.frame(HI = seq(0, 1, length.out = 200))
+hwe_full$IH <- 2 * hwe_full$HI * (1 - hwe_full$HI)
+tri <- data.frame(HI = c(0, 0.5, 1, 0), IH = c(0, 1, 0, 0))
+allf <- hi[pop %in% c(AXIS_ORDER, "LLS")]
+pin <- ggplot(allf, aes(HI, IH)) +
+    geom_path(data = tri, linetype = 2, linewidth = 0.25, colour = "grey50") +
+    geom_line(data = hwe_full, linewidth = 0.3) +
+    annotate("rect", xmin = 0, xmax = HI_ZOOM, ymin = 0, ymax = YMAX_ZOOM,
+             fill = NA, colour = "#B2182B", linewidth = 0.35) +
+    annotate("text", x = 0.5, y = 1, label = "F1", size = 1.8, vjust = -0.4) +
+    geom_point(aes(colour = pop, shape = pop), size = 0.35) +
+    scale_colour_manual(values = c(COLS_J, LLS = "grey50"), guide = "none") +
+    scale_shape_manual(values = c(SHAPES_J, LLS = 16), guide = "none") +
+    scale_x_continuous(breaks = c(0, 0.5, 1), labels = c("0", "0.5", "1")) +
+    scale_y_continuous(breaks = c(0, 0.5, 1), labels = c("0", "0.5", "1")) +
+    coord_equal(xlim = c(0, 1), ylim = c(0, 1.1), expand = FALSE, clip = "off") +
+    labs(x = NULL, y = NULL) +
+    theme_hered(base_size = 6) +
+    theme(plot.background = element_rect(fill = "white", colour = "grey60", linewidth = 0.3),
+          plot.margin = margin(3, 4, 2, 2))
+pc <- pc + inset_element(pin, left = 0.03, bottom = 0.56, right = 0.45, top = 0.99,
+                         align_to = "panel", ignore_tag = TRUE)
+# Panel letters set by hand (automatic tags skip or shift with an inset)
+pa <- pa + labs(tag = "a"); pb <- pb + labs(tag = "b")
+pc[[1]] <- pc[[1]] + labs(tag = "c"); pd <- pd + labs(tag = "d")
+
+fig4 <- (pa | pb) / (pc | pd)
 save_fig(fig4, FIG_DIR, "Fig4_introgression", WIDTH_2COL, WIDTH_2COL * 0.85)
 cat("Table ->", file.path(TAB_DIR, "Table_Introgression_by_pop.csv"), "\n")
