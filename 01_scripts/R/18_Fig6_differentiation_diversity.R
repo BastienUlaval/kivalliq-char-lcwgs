@@ -170,6 +170,7 @@ p_d <- ggplot(ibd, aes(Hydro_km, Fst_lin, colour = scope)) +
     geom_text(data = pam_lab, aes(x = Inf, y = -Inf, label = label), inherit.aes = FALSE,
               colour = PAM_COL, hjust = 1.05, vjust = -0.6, size = 2.1) +
     facet_wrap(~ scope, nrow = 1, scales = "free") +
+    scale_y_continuous(expand = expansion(mult = c(0.05, 0.25))) +   # room for the r / p text
     scale_colour_manual(values = col_map, guide = "none") +
     scale_fill_manual(values = col_map, guide = "none") +
     labs(x = "Marine distance (km)",
