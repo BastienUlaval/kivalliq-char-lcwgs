@@ -62,7 +62,7 @@ Population codes are used in all file names. Missing values: `NA`.
 
 ### 06_diversity
 - `<POP>*.thetas.idx.pestPG` — per-chromosome theta estimates (thetaStat output) on the deviant-masked genome, all sites; `*.thetaswindow.pestPG` — the same in 25 kb windows (5 kb step). Columns follow ANGSD thetaStat (tW, tP, …, nSites). Only pi (tP / nSites) is used in the paper. Script `07_thetas.sh`.
-- `Table_Diversity*.csv` — nucleotide diversity per population. Script `plot_thetas.R`.
+- `Table_Diversity_masked.csv` — nucleotide diversity (pi), theta_W, Tajima's D and number of sites per population, from the masked thetas (only pi is used in the paper). Script `plot_thetas.R`.
 
 ## Sharing and access
 

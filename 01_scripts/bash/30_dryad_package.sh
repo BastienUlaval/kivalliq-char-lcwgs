@@ -48,7 +48,7 @@ put 01_metadata depth_by_individual.tsv      "depth_by_ind.tsv"
 put 01_metadata Table_depth_by_pop.csv       "99_tables/supp/Table_depth_by_pop.csv"
 
 # --- 02 filters (sites removed or kept) -----------------------------------------
-put 02_filters regions_nosex.txt             "${INFO_DIR}/regions_nosex*"
+put 02_filters regions_nosex.txt             "${INFO_DIR}/regions_nosex.txt"
 # deviant (paralogous) sites: one file per chromosome in 02_info/sites_by_chr/,
 # merged here into one file (chromosome, position)
 DEV=$(ls "${INFO_DIR}"/sites_by_chr/sites_${S}_*_deviant 2>/dev/null | sort -V)
@@ -68,8 +68,12 @@ put 03_structure -                           "${LD_DIR}/all_${S}.prunednosex.bea
 put 03_structure -                           "${LD_DIR}/rankin_${S}*prunednosex*.beagle.gz" "${LD_DIR}/naujaat_${S}*prunednosex*.beagle.gz"
 put 03_structure -                           "${PCA_DIR}/*_${S}_prunednosex.cov" "${PCA_DIR}/*_${S}_prunednosex.cov.eig"
 put 03_structure/rankin_pca_groups -         "${PCA_DIR}/rankin_groups_check/rankin_pca_3groups.tsv"
+# only the K reported in the paper (global 2-13, Rankin 2-7, Naujaat 2-9)
+declare -A KMAX=([global]=13 [rankin]=7 [naujaat]=9)
 for z in global rankin naujaat; do
-    put "03_structure/ngsadmix_${z}" -       "${ADMIX_DIR}/${z}/${z}_K*_rep*.qopt" "${ADMIX_DIR}/${z}/${z}_K*_rep*.log"
+    for k in $(seq 2 ${KMAX[$z]}); do
+        put "03_structure/ngsadmix_${z}" -   "${ADMIX_DIR}/${z}/${z}_K${k}_rep*.qopt" "${ADMIX_DIR}/${z}/${z}_K${k}_rep*.log"
+    done
 done
 put 03_structure Table_admix_convergence.csv "99_tables/supp/Table_admix_convergence.csv"
 
@@ -95,7 +99,8 @@ put 05_introgression -                       "24_mito/mito_lineage_individuals.t
 # --- 06 diversity ---------------------------------------------------------------
 put 06_diversity -                           "${THETA_MASKED_DIR:-${BASE_DIR}/08_thetas_masked}/*.thetas.idx.pestPG"
 put 06_diversity -                           "${THETA_MASKED_DIR:-${BASE_DIR}/08_thetas_masked}/*.thetaswindow.pestPG"
-put 06_diversity -                           "99_tables/main/Table_Diversity*.csv" "*/thetas_masked*/Table_Diversity*.csv"
+# pi table from the MASKED thetas only (DIV_TABLE to override)
+put 06_diversity Table_Diversity_masked.csv  "${DIV_TABLE:-*/thetas_masked*/Table_Diversity.csv}"
 
 # --- summary --------------------------------------------------------------------
 n=$(($(wc -l < "$OUT/MANIFEST.tsv") - 1)); m=$(wc -l < "$OUT/MISSING.txt")
