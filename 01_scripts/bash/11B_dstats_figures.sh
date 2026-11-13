@@ -20,7 +20,7 @@ set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:-$(pwd)}"
 source config/00_config.sh
 
-DSTAT_DIR="${BASE_DIR:-$(pwd)}/14_dstats"
+DSTAT_DIR="${BASE_DIR:-$(pwd)}/14_dstats$([[ "${USE_PRUNED:-0}" == 1 ]] || echo _allsites)"
 FIG_DIR="${FIG_DIR:-99_figures}/main"
 
 log_msg "=== D-STATS FIGURES (H1=JAY) ==="

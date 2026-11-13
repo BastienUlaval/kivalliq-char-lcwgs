@@ -37,7 +37,7 @@ module load angsd/0.931
 NB_CPU=${SLURM_CPUS_PER_TASK:-6}
 
 REF="${REF:-JAY}"
-THETA_DIR="${BASE_DIR}/08_thetas_masked"   # not THETA_DIR of 00_config.sh (unmasked thetas)
+THETA_DIR="${THETA_MASKED_DIR:-${BASE_DIR}/08_thetas_masked}"   # masked SAF, not THETA_DIR (unmasked)
 OUT="27_${REF,,}_fst"; mkdir -p "$OUT/pairs"
 POPS=($ALL_POPS)
 POP="${POPS[$((SLURM_ARRAY_TASK_ID - 1))]}"

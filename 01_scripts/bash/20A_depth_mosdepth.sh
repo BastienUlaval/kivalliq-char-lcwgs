@@ -12,7 +12,7 @@
 # One task per line of 02_info/bamlists/triangle.popmap (Kivalliq + JAY + LLS).
 #   N=$(wc -l < 02_info/bamlists/triangle.popmap)
 #   sbatch --array=1-${N}%50 01_scripts/bash/20A_depth_mosdepth.sh
-# Then: Rscript 01_scripts/R/20B_plot_depth.R
+# Then: cat 27_depth/*.depth.tsv > depth_by_ind.tsv; $RSCRIPT 01_scripts/R/20B_FigS_depth.R $PWD
 # =============================================================================
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:-$(pwd)}"

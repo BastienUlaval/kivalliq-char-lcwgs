@@ -16,6 +16,10 @@
 #
 # Output table: Table_Dstats_JAY.tsv (via plot_dstats.R downstream)
 #
+# Sites: by default ALL sites outside the sex-linked regions (no MAF filter,
+# no LD-pruned list), as in the manuscript; output in 14_dstats_allsites/.
+# USE_PRUNED=1 restricts the test to the LD-pruned SNP panel (14_dstats/).
+#
 # Submit: sbatch 01_scripts/bash/11_dstats.sh
 # =============================================================================
 #SBATCH -J "11_dstats"
@@ -67,7 +71,7 @@ if [[ "$H2_POP" == "$H1_POP" ]]; then
 fi
 
 # --- Output folder and bamlists ---------------------------------------------
-DSTAT_DIR="${BASE_DIR:-$(pwd)}/14_dstats"
+DSTAT_DIR="${BASE_DIR:-$(pwd)}/14_dstats$([[ "${USE_PRUNED:-0}" == 1 ]] || echo _allsites)"
 mkdir -p "$DSTAT_DIR"
 
 BAMLIST_H1=$(resolve_bamlist "$H1_POP") || { echo "ERROR: no bamlist for $H1_POP"; exit 1; }
@@ -113,13 +117,13 @@ REF="${INFO_DIR}/genome.fasta"
 require_file "$REF"
 
 SITES_OPT=""
-if [[ -f "${INFO_DIR}/sites_ldpruned_${SUFFIX}_nosex" ]]; then
+if [[ "${USE_PRUNED:-0}" == 1 && -f "${INFO_DIR}/sites_ldpruned_${SUFFIX}_nosex" ]]; then
     SITES="${INFO_DIR}/sites_ldpruned_${SUFFIX}_nosex"
     SITES_OPT="-sites $SITES -rf ${INFO_DIR}/regions_nosex.txt"
     log_msg "  Using LD-pruned sites: $SITES"
 else
     SITES_OPT="-rf ${INFO_DIR}/regions_nosex.txt"
-    log_msg "  No pruned sites available, using all autosomal regions"
+    log_msg "  Using all sites outside the sex-linked regions"
 fi
 
 # --- Run doAbbababa2 --------------------------------------------------------

@@ -33,9 +33,11 @@ source(file.path(script_dir, "fig_common.R"))
 suppressPackageStartupMessages(library(sf))
 
 TABLE_DIR <- file.path(BASE_DIR, "99_tables", "main")
-# IBD folder: 14_ibd_v2 = distances of 14A_marine_distances.R (PAM routed north,
-# site-to-coast snapping, HOR + 300 km). Override with IBD_DIR=... if needed.
-IBD_DIR   <- file.path(BASE_DIR, Sys.getenv("IBD_DIR", "14_ibd_v2"))
+# IBD folder: 14_ibd_marmap = marine distances of 14D_marmap_distances.R
+# (mouth to mouth, PAM routed north, HOR + 402 km) and Mantel tables of 14C.
+# IBD_DIR may be absolute (as exported by config/00_config.sh) or relative.
+IBD_DIR   <- Sys.getenv("IBD_DIR", "14_ibd_marmap")
+if (!grepl("^/", IBD_DIR)) IBD_DIR <- file.path(BASE_DIR, IBD_DIR)
 PAM_COL   <- "#B2182B"   # pairs that include PAM (its drainage flows north)
 FIG_DIR   <- file.path(BASE_DIR, "99_figures", "heredity")
 ALPHA     <- 0.05
