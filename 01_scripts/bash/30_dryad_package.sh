@@ -49,7 +49,17 @@ put 01_metadata Table_depth_by_pop.csv       "99_tables/supp/Table_depth_by_pop.
 
 # --- 02 filters (sites removed or kept) -----------------------------------------
 put 02_filters regions_nosex.txt             "${INFO_DIR}/regions_nosex*"
-put 02_filters -                             "${NGSPARALOG_DIR}/*_deviant" "${NGSPARALOG_DIR}/*/*_deviant"
+# deviant (paralogous) sites: one file per chromosome in 02_info/sites_by_chr/,
+# merged here into one file (chromosome, position)
+DEV=$(ls "${INFO_DIR}"/sites_by_chr/sites_${S}_*_deviant 2>/dev/null | sort -V)
+if [[ -n "$DEV" ]]; then
+    mkdir -p "$OUT/02_filters"
+    cat $DEV > "$OUT/02_filters/deviant_sites_${S}.tsv"
+    f="$OUT/02_filters/deviant_sites_${S}.tsv"
+    echo -e "02_filters\tdeviant_sites_${S}.tsv\t$(stat -c %s "$f")\t$(md5sum "$f" | cut -d' ' -f1)\t${INFO_DIR}/sites_by_chr/*_deviant ($(echo "$DEV" | wc -l) files)" >> "$OUT/MANIFEST.tsv"
+else
+    echo -e "02_filters\tdeviant_sites\t${INFO_DIR}/sites_by_chr/sites_${S}_*_deviant" >> "$OUT/MISSING.txt"
+fi
 put 02_filters -                             "${INFO_DIR}/mask_deviants_combined*"
 put 02_filters -                             "${INFO_DIR}/sites_ldpruned_${S}_nosex"
 

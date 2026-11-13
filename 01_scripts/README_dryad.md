@@ -34,7 +34,7 @@ Population codes are used in all file names. Missing values: `NA`.
 
 ### 02_filters
 - `regions_nosex.txt` — genomic regions kept (sex-linked regions removed; Beemelmanns et al. 2025).
-- `*_deviant` — sites flagged as paralogous (deviant) by ngsParalog (chromosome, position). Script `01_ngsparalog.sh`.
+- `deviant_sites_maf0.05_pctind0.50_maxdepth8.tsv` — no header; chromosome and position of the sites flagged as paralogous (deviant) by ngsParalog, all chromosomes merged. Script `01_ngsparalog.sh`.
 - `mask_deviants_combined*` — regions masked in the reference for diversity and FST with JAY (150 bp around each deviant site). Script `08_mask_deviants.sh`.
 - `sites_ldpruned_maf0.05_pctind0.50_maxdepth8_nosex` — LD-pruned SNPs used for PCA and admixture (chromosome, position, major, minor). Script `03C_ld_pruning.sh`.
 
