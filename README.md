@@ -106,6 +106,7 @@ part of this assembly.
 | 13E | `13E_jay_fst.sh` (array 1–13, after `07_thetas.sh` for JAY) | Weighted FST between the Arctic reference JAY and each population (masked SAF, Hudson estimator `-whichFst 1`) | Results, Discussion |
 | 14 | `14D_marmap_distances.R` → `14C_ibd_marine.sh` | Marine least-cost distances (marmap, NOAA ETOPO 0.5′), isolation by distance (Mantel) | Fig. 6d |
 | 20 | `20A_depth_mosdepth.sh` → `20B_FigS_depth.R` | Mean sequencing depth per fish and population (mosdepth) | Fig. S6 |
+| 30 | `30_dryad_package.sh` | Copy the processed data into `dryad/` (with `MANIFEST.tsv` and `MISSING.txt`); README for Dryad in `01_scripts/README_dryad.md` | Data availability |
 
 Note: 08 must run before 07 (07 needs the masked genome).
 
