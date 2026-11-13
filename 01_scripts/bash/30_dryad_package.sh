@@ -72,7 +72,9 @@ put 03_structure/rankin_pca_groups -         "${PCA_DIR}/rankin_groups_check/ran
 declare -A KMAX=([global]=13 [rankin]=7 [naujaat]=9)
 for z in global rankin naujaat; do
     for k in $(seq 2 ${KMAX[$z]}); do
-        put "03_structure/ngsadmix_${z}" -   "${ADMIX_DIR}/${z}/${z}_K${k}_rep*.qopt" "${ADMIX_DIR}/${z}/${z}_K${k}_rep*.log"
+        for q in "${ADMIX_DIR}/${z}/${z}_K${k}"_rep*.qopt; do   # skip failed runs (log without qopt)
+            [[ -f "$q" ]] && put "03_structure/ngsadmix_${z}" - "$q" "${q%.qopt}.log"
+        done
     done
 done
 put 03_structure Table_admix_convergence.csv "99_tables/supp/Table_admix_convergence.csv"
