@@ -83,8 +83,8 @@ put 05_introgression Table_Introgression_by_pop.csv "99_tables/main/Table_Introg
 put 05_introgression -                       "24_mito/mito_lineage_individuals.tsv" "24_mito/Table_mito_lineage_by_pop.tsv"
 
 # --- 06 diversity ---------------------------------------------------------------
-put 06_diversity -                           "${THETA_MASKED_DIR}/*.thetas.idx.pestPG"
-put 06_diversity -                           "${THETA_MASKED_DIR}/*.thetaswindow.pestPG"
+put 06_diversity -                           "${THETA_MASKED_DIR:-${BASE_DIR}/08_thetas_masked}/*.thetas.idx.pestPG"
+put 06_diversity -                           "${THETA_MASKED_DIR:-${BASE_DIR}/08_thetas_masked}/*.thetaswindow.pestPG"
 put 06_diversity -                           "99_tables/main/Table_Diversity*.csv" "*/thetas_masked*/Table_Diversity*.csv"
 
 # --- summary --------------------------------------------------------------------
