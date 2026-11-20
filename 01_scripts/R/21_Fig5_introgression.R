@@ -1,8 +1,8 @@
 #!/usr/bin/env Rscript
 # =============================================================================
-# 21_Fig4_introgression.R — Figure 4 (Heredity): Atlantic introgression
-#   Merges the old Fig. 4 (D-statistics) and Fig. 5 (triangle plot), as
-#   suggested by X. Dallaire.
+# 21_Fig5_introgression.R — Figure 5 (Heredity): Atlantic introgression
+#   D-statistics and triangle plot in one figure, as suggested by
+#   X. Dallaire.
 #   (a) D(JAY, pop; LLS, DV) per population, +/- 3 SE (block jackknife)
 #   (b) Hybrid index (HI) per fish, population mean
 #   (a) and (b) list the populations vertically, sorted by increasing D
@@ -19,13 +19,13 @@
 #   DSTAT_DIR default 14_dstats_allsites
 #
 # Usage:
-#   Rscript 21_Fig4_introgression.R <base_dir> [<r_lib_path>]
+#   Rscript 21_Fig5_introgression.R <base_dir> [<r_lib_path>]
 # Outputs:
-#   <base_dir>/99_figures/heredity/Fig4_introgression.{pdf,png,tiff}
+#   <base_dir>/99_figures/heredity/Fig5_introgression.{pdf,png,tiff}
 #   <base_dir>/99_tables/main/Table_Introgression_by_pop.csv
 # =============================================================================
 args <- commandArgs(trailingOnly = TRUE)
-if (length(args) < 1) stop("Usage: Rscript 21_Fig4_introgression.R <base_dir> [<r_lib_path>]")
+if (length(args) < 1) stop("Usage: Rscript 21_Fig5_introgression.R <base_dir> [<r_lib_path>]")
 BASE_DIR <- args[1]
 if (length(args) >= 2) .libPaths(args[2])
 script_dir <- dirname(normalizePath(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
@@ -196,5 +196,5 @@ pa <- pa + labs(tag = "a"); pb <- pb + labs(tag = "b")
 pc[[1]] <- pc[[1]] + labs(tag = "c"); pd <- pd + labs(tag = "d")
 
 fig4 <- (pa | pb) / (pc | pd)
-save_fig(fig4, FIG_DIR, "Fig4_introgression", WIDTH_2COL, WIDTH_2COL * 0.85)
+save_fig(fig4, FIG_DIR, "Fig5_introgression", WIDTH_2COL, WIDTH_2COL * 0.85)
 cat("Table ->", file.path(TAB_DIR, "Table_Introgression_by_pop.csv"), "\n")

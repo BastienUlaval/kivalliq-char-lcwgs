@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 # =============================================================================
-# 06C_FigS3_fst_with_JAY.R - Fig. S3: pairwise FST heat map of the 13 Kivalliq
+# 06C_FigS5_fst_with_JAY.R - Fig. S5: pairwise FST heat map of the 13 Kivalliq
 #   populations (06_fst.sh), with FST to the Arctic reference JAY (13E_jay_fst.sh)
 #   added as a separate row under the heat map.
 #
@@ -12,9 +12,9 @@
 #     estimator (-whichFst 1) (13E_jay_fst.sh)
 #
 # Usage (pipeline root, login node, < 1 min):
-#   $RSCRIPT 01_scripts/R/06C_FigS3_fst_with_JAY.R $PWD
+#   $RSCRIPT 01_scripts/R/06C_FigS5_fst_with_JAY.R $PWD
 #   env: FST_FILE (default 07_fst/fst_results.tsv), JAY_DIR (27_jay_fst/pairs)
-# Output: 99_figures/heredity/FigS3_FST_heatmap_JAY.{pdf,png,tiff}
+# Output: 99_figures/heredity/FigS5_FST_heatmap_JAY.{pdf,png,tiff}
 # =============================================================================
 args <- commandArgs(trailingOnly = TRUE)
 BASE_DIR <- if (length(args) >= 1) args[1] else getwd()
@@ -69,5 +69,5 @@ p_jay <- ggplot(jay, aes(P1, P2, fill = FST)) +
 fig <- p_mat / plot_spacer() / p_jay +
   plot_layout(heights = c(13, 0.4, 1), guides = "collect") &
   theme(legend.position = "right", legend.title = element_text(size = 8))
-save_fig(fig, file.path(BASE_DIR, "99_figures", "heredity"), "FigS3_FST_heatmap_JAY",
+save_fig(fig, file.path(BASE_DIR, "99_figures", "heredity"), "FigS5_FST_heatmap_JAY",
          WIDTH_2COL, WIDTH_2COL * 0.92)

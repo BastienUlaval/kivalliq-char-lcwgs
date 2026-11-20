@@ -2,7 +2,7 @@
 # fig_common.R — shared settings for the Heredity figures (Kivalliq charr)
 #
 # Sourced by 15_Fig1_map.R, 16_Fig2_global_structure.R,
-# 17_Fig3_regional_structure.R and 18_Fig6_differentiation_diversity.R.
+# 17_Fig3_regional_structure.R and 18_Fig4_differentiation_diversity.R.
 #
 # Changes compared with the earlier scripts (JS comments on Draft 6):
 #   - one GEOGRAPHIC population order used in every figure (c149)

@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 # =============================================================================
-# 18_Fig6_differentiation_diversity.R — Figure 6 (Heredity)
+# 18_Fig4_differentiation_diversity.R — Figure 4 (Heredity)
 #   (a) Sampling design (zones)
 #   (b) Pairwise weighted FST within and between zones
 #   (c) Nucleotide diversity (pi) per population
@@ -21,11 +21,11 @@
 #   <base_dir>/14_ibd/Table_IBD_Mantel.csv          Group, Distance, Mantel_r, Mantel_p
 #
 # Usage:
-#   Rscript 18_Fig6_differentiation_diversity.R <base_dir> <shp_dir> [<r_lib_path>]
-#   Output: <base_dir>/99_figures/heredity/Fig6_differentiation_diversity.{pdf,png,tiff}
+#   Rscript 18_Fig4_differentiation_diversity.R <base_dir> <shp_dir> [<r_lib_path>]
+#   Output: <base_dir>/99_figures/heredity/Fig4_differentiation_diversity.{pdf,png,tiff}
 # =============================================================================
 args <- commandArgs(trailingOnly = TRUE)
-if (length(args) < 2) stop("Usage: Rscript 18_Fig6_differentiation_diversity.R <base_dir> <shp_dir> [<r_lib_path>]")
+if (length(args) < 2) stop("Usage: Rscript 18_Fig4_differentiation_diversity.R <base_dir> <shp_dir> [<r_lib_path>]")
 BASE_DIR <- args[1]; SHP_DIR <- args[2]
 if (length(args) >= 3) .libPaths(args[3])
 script_dir <- dirname(normalizePath(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
@@ -185,4 +185,4 @@ fig6 <- (p_a | p_b | p_c) / p_d +
     plot_layout(heights = c(1, 0.9)) +
     plot_annotation(tag_levels = "a") &
     theme(plot.tag = element_text(face = "bold", size = 10))
-save_fig(fig6, FIG_DIR, "Fig6_differentiation_diversity", WIDTH_2COL, WIDTH_2COL * 0.62)
+save_fig(fig6, FIG_DIR, "Fig4_differentiation_diversity", WIDTH_2COL, WIDTH_2COL * 0.62)

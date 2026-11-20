@@ -14,7 +14,7 @@
 # (+402 km, Baker Lake to the entrance of Chesterfield Inlet). NOP enters the
 # sea at the TIN cove; PAM drains north into Ross Inlet (Committee Bay).
 # The Naujaat test with and without PAM, and the leave-one-out sensitivity,
-# are computed in 18_Fig6_differentiation_diversity.R from the same files.
+# are computed in 18_Fig4_differentiation_diversity.R from the same files.
 #
 # Input : 14_ibd_marmap/hydro_distances.csv (14D), ${FST_DIR}/fst_results.tsv
 # Output: 14_ibd_marmap/ (Table_IBD_pairwise.csv, Table_IBD_Mantel.csv, figures)

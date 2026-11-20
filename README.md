@@ -51,7 +51,7 @@ step through an `nlme`/`vegan` conflict.
      Saha et al. 2024, *Conserv Genet* 25:513–531)
    - **DV** — Dolly Varden (*S. malma*, Babbage River, Yukon), outgroup (H4)
      for the D-statistics and root of the mitochondrial tree
-4. Basemap shapefiles used by the map figures (Fig. 1, 3, 6) are **not
+4. Basemap shapefiles used by the map figures (Fig. 1, 3, 4) are **not
    included**. They are Statistics Canada administrative boundaries
    (`lpr_000b21a_e.shp`) and NRCan CanVec hydrography (`waterbody_2.shp`,
    `watercourse_1.shp`). Download them separately and pass the containing
@@ -94,18 +94,18 @@ part of this assembly.
 | 01 | `01_ngsparalog.sh` | Paralog/deviant site detection (per chromosome) | — |
 | 02 | `02_genotype_likelihoods.sh` → `02B_concat_beagle.sh` | GL/MAF on canonical SNPs, concatenate | — |
 | 03 | `03A_ngsLD.sh` → `03B_ld_decay.sh` → `03C_ld_pruning.sh` → `03D_concat_pruned.sh` | LD estimation, decay, pruning | — |
-| 04 | `04_pca.sh` | PCAngsd (global, Rankin Inlet, Naujaat) | Fig. 2a, 3c–d |
+| 04 | `04_pca.sh` | PCAngsd (global, Rankin Inlet, Naujaat) | Fig. 2a, 3c–d; MAP test (K = 1 check) in `<prefix>.pcangsd.log` |
 | 05 | `05_admixture.sh` | NGSadmix (global K = 2–13, Rankin Inlet K = 2–7, Naujaat K = 2–9; 10 replicates); K chosen with StructureSelector | Fig. 2b, 3e–f, S1, S2 |
-| 06 | `06_fst.sh` | Pairwise weighted FST (78 pairs), heat maps | Fig. 6b, S3 |
+| 06 | `06_fst.sh` | Pairwise weighted FST (78 pairs), heat maps | Fig. 4b, S5 |
 | 08 | `08_mask_deviants.sh` | Deviant-masked genome (150 bp around each deviant site; input of 07) | — |
-| 07 | `07_thetas.sh` (one job per population with `POP_ONLY`) | π on the deviant-masked genome (`-doSaf 5 -doMajorMinor 4`), all sites, no MAF filter | Table 3; Fig. 6c |
-| 10 | `10A_triangle_bamlist.sh` → `10_RUN_triangle_sfs.sh` (10G → 10H → 10I → 10J → 10K) | Diagnostic sites, one SFS per fish, hybrid index and interancestry heterozygosity with bootstrap CIs | Fig. 4b–d |
-| 11 | `11_dstats.sh` → `11B_dstats_figures.sh` | D-statistics D(JAY, P; LLS, DV), ANGSD `-doAbbababa2`, all sites outside sex-linked regions (all sites and transversions only) | Fig. 4a, d |
+| 07 | `07_thetas.sh` (one job per population with `POP_ONLY`) | π on the deviant-masked genome (`-doSaf 5 -doMajorMinor 4`), all sites, no MAF filter | Table 1; Fig. 4c |
+| 10 | `10A_triangle_bamlist.sh` → `10_RUN_triangle_sfs.sh` (10G → 10H → 10I → 10J → 10K) | Diagnostic sites, one SFS per fish, hybrid index and interancestry heterozygosity with bootstrap CIs | Fig. 5b–d |
+| 11 | `11_dstats.sh` → `11B_dstats_figures.sh` | D-statistics D(JAY, P; LLS, DV), ANGSD `-doAbbababa2`, all sites outside sex-linked regions (all sites and transversions only) | Fig. 5a, d |
 | 12 | `12A_mito_extract.sh submit` → `12A_mito_extract.sh merge` → `12B_mito_lineage.R` | Consensus mitogenome per fish, Arctic/Atlantic mitochondrial lineage | Discussion (mtDNA) |
-| 13 | `13A_rankin_pca_by_chrom.sh` → `13B_plot_rankin_chrom_cor.R`; `13D_rankin_group_fst.sh` | Per-chromosome PCA of Rankin Inlet, PCA groups, weighted FST between groups | Fig. S5; Results |
-| 13E | `13E_jay_fst.sh` (array 1–13, after `07_thetas.sh` for JAY) | Weighted FST between the Arctic reference JAY and each population (masked SAF, Hudson estimator `-whichFst 1`) | Results, Discussion |
-| 14 | `14D_marmap_distances.R` → `14C_ibd_marine.sh` | Marine least-cost distances (marmap, NOAA ETOPO 0.5′), isolation by distance (Mantel) | Fig. 6d |
-| 20 | `20A_depth_mosdepth.sh` → `20B_FigS_depth.R` | Mean sequencing depth per fish and population (mosdepth) | Fig. S6 |
+| 13 | `13A_rankin_pca_by_chrom.sh` → `13B_plot_rankin_chrom_cor.R`; `13D_rankin_group_fst.sh` | Per-chromosome PCA of Rankin Inlet, PCA groups, weighted FST between groups | Fig. S4; Results |
+| 13E | `13E_jay_fst.sh` (array 1–13, after `07_thetas.sh` for JAY) | Weighted FST between the Arctic reference JAY and each population (masked SAF, Hudson estimator `-whichFst 1`) | Fig. S5 (bottom row); Results |
+| 14 | `14D_marmap_distances.R` → `14C_ibd_marine.sh` | Marine least-cost distances (marmap, NOAA ETOPO 0.5′), isolation by distance (Mantel) | Fig. 4d |
+| 20 | `20A_depth_mosdepth.sh` → `20B_FigS_depth.R` | Mean sequencing depth per fish and population (mosdepth) | Fig. S3 |
 | 30 | `30_dryad_package.sh` | Copy the processed data into `dryad/` (with `MANIFEST.tsv` and `MISSING.txt`); README for Dryad in `01_scripts/README_dryad.md` | Data availability |
 
 Note: 08 must run before 07 (07 needs the masked genome).
@@ -127,7 +127,7 @@ marmap conflicts with recent terra/raster versions; run it in a separate conda
 environment with `R_ENVIRON_USER=/dev/null R_LIBS_USER=/nonexistent Rscript ...`.
 The bathymetry is cached in `14_ibd_marmap/bathy_kivalliq_ext.csv`.
 `14C_ibd_marine.sh` then runs the Mantel tests (`ibd_analysis.R`). The Naujaat
-test without PAM and the leave-one-out checks are computed in the Fig. 6 script.
+test without PAM and the leave-one-out checks are computed in the Fig. 4 script.
 
 ### Hybrid index from one SFS per individual
 
@@ -154,10 +154,13 @@ site coordinates, Heredity sizes), which must be in the same folder.
 | `15_Fig1_map.R` | Fig. 1 — study area | `<base_dir> <shp_dir>` |
 | `16_Fig2_global_structure.R` | Fig. 2 — global PCA + NGSadmix K = 8 | `<base_dir> [K_main] [K_supp]` |
 | `17_Fig3_regional_structure.R` | Fig. 3 — maps, PCA and NGSadmix within Rankin Inlet (K = 2) and Naujaat (K = 5) | `<base_dir> <shp_dir>` |
-| `21_Fig4_introgression.R` | Fig. 4 — D-statistics, hybrid index per fish, triangle plot (with inset), D vs hybrid index | `<base_dir>` (env. `TRI_DIR`, `DSTAT_DIR`) |
-| `18_Fig6_differentiation_diversity.R` | Fig. 6 — design, FST, π, isolation by distance (Naujaat with and without PAM; pairs with PAM in red) | `<base_dir> <shp_dir>` (env. `IBD_DIR`, default `14_ibd_marmap`) |
+| `21_Fig5_introgression.R` | Fig. 5 — D-statistics, hybrid index per fish, triangle plot (with inset), D vs hybrid index | `<base_dir>` (env. `TRI_DIR`, `DSTAT_DIR`) |
+| `18_Fig4_differentiation_diversity.R` | Fig. 4 — design, FST, π, isolation by distance (Naujaat with and without PAM; pairs with PAM in red) | `<base_dir> <shp_dir>` (env. `IBD_DIR`, default `14_ibd_marmap`) |
 | `19B_plot_admix_all_K.R` | Figs S1, S2 — NGSadmix for all K (global, Rankin Inlet, Naujaat) with replicate convergence; `99_tables/supp/Table_admix_convergence.csv` | `<base_dir>` |
-| `20B_FigS_depth.R` | Fig. S6 — depth per fish by population | `<base_dir> [depth_by_ind.tsv]` |
+| `20B_FigS_depth.R` | Fig. S3 — depth per fish by population | `<base_dir> [depth_by_ind.tsv]` |
+| `13B_plot_rankin_chrom_cor.R` | Fig. S4 — per-chromosome support for the Rankin Inlet PCA groups | see script header |
+| `06C_FigS5_fst_with_JAY.R` | Fig. S5 — FST heat map with a separate JAY row (own colour scale) | `<base_dir>` (env. `FST_FILE`, `JAY_DIR`) |
+| `22_population_correlations.R` | Results — π vs hybrid index, π vs depth (without HOR), FST with JAY vs hybrid index, D vs hybrid index, HI/D per population | `<base_dir>` (env. `JAY_DIR`) |
 
 Example: `$RSCRIPT 01_scripts/R/17_Fig3_regional_structure.R "$BASE_DIR" "$SHP_DIR"`.
 Outputs go to `99_figures/heredity/` (PDF, and PNG/TIFF at 600 dpi).

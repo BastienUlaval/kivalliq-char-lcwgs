@@ -57,7 +57,7 @@ Population codes are used in all file names. Missing values: `NA`.
 - `dstats_allsites/<POP>_vs_JAY_H3-LLS_H4-DV_Dstat.Observed.txt` — D(H1, H2; H3, H4) from ANGSD `-doAbbababa2` (columns: D, JK-D, V(JK-D), Z, pvalue, nABBA, nBABA, nBlocks, H1–H4); the first row is D(JAY, POP; LLS, DV). `*.TransRem.txt` — the same with transitions removed. Script `11_dstats.sh`.
 - `diagnostic_sites_arctic_atlantic.tsv` — no header; chromosome, position, Arctic allele, Atlantic allele for the 23,487 ancestry-informative sites (ANGSD sites file). `diagnostic_sites_alleles_freq.tsv` — the same with allele frequencies in LLS and JAY. Script `10I_sfs_prepare.sh`.
 - `Table_HybridIndex_SFS.csv` — one row per fish: population, f0, f1, f2 (proportions of sites with 0, 1, 2 Atlantic alleles), hybrid index HI = (f1 + 2 f2)/2, interancestry heterozygosity IH = f1, and 95% bootstrap CIs. `Table_HybridIndex_SFS_by_pop.csv` — population means. Script `10K_sfs_hybrid_index.R`.
-- `Table_Introgression_by_pop.csv` — D, Z and mean hybrid index per population. Script `21_Fig4_introgression.R`.
+- `Table_Introgression_by_pop.csv` — D, Z and mean hybrid index per population. Script `21_Fig5_introgression.R`.
 - `mito_lineage_individuals.tsv`, `Table_mito_lineage_by_pop.tsv` — mitochondrial lineage (Arctic or Atlantic) per fish and per population. Script `12B_mito_lineage.R`.
 
 ### 06_diversity

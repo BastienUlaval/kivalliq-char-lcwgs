@@ -1,6 +1,6 @@
 #!/bin/bash
 # =============================================================================
-# 11B_dstats_figures.sh -- D-stats publication figure + table (Fig. 5, Table 3)
+# 11B_dstats_figures.sh -- D-stats publication figure + table (supporting values for Fig. 5a)
 # Run AFTER all 11_dstats.sh array tasks complete.
 #
 #   plot_dstats.R -- forest/bar plots (observed vs transversion-only) +
