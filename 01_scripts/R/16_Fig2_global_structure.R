@@ -2,7 +2,7 @@
 # =============================================================================
 # 16_Fig2_global_structure.R — Figure 2 and Figure S1 (Heredity)
 #
-#   Fig. 2   (a) global PCA, PC1 vs PC2, 95% ellipses per zone
+#   Fig. 2   (a) global PCA, PC1 vs PC2, 95% ellipses and name of each region
 #            (b) global NGSadmix at K_MAIN (default 8), best replicate
 #   Fig. S1  global NGSadmix, the two K values stacked, smaller K on top
 #            (default K = 7 top, K = 8 bottom)
@@ -33,7 +33,7 @@ FIG_DIR   <- file.path(BASE_DIR, "99_figures", "heredity")
 
 # --- Fig. 2 -------------------------------------------------------------------
 pca <- load_pca(file.path(PCA_DIR, paste0("global_", SUFFIX)), BAMLIST)
-p_a <- plot_pca(pca, ellipse = "region")
+p_a <- plot_pca(pca, ellipse = "region", label_regions = TRUE)   # region names on the plot (L. Harris)
 
 q_main <- best_qopt(ADMIX_DIR, "global", K_MAIN)
 p_b <- plot_admix(q_main, BAMLIST)

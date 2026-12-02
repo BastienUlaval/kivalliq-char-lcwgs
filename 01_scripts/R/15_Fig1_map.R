@@ -70,7 +70,7 @@ p_main <- ggplot() +
                fontface = "bold", size = 3.4, fill = alpha("white", 0.92),
                label.size = 0.3) +
     scale_colour_manual(values = c(POP_COLORS, REGION_COLORS), guide = "none") +
-    scale_shape_manual(values = REGION_SHAPES, name = "Zone") +
+    scale_shape_manual(values = REGION_SHAPES, name = "Region") +
     coord_sf(xlim = XLIM, ylim = YLIM, expand = FALSE) +
     labs(x = NULL, y = NULL) +
     theme_hered() +

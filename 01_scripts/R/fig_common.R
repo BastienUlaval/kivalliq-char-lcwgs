@@ -141,8 +141,10 @@ load_pca <- function(prefix, bamlist) {
 }
 
 # PCA panel: points coloured by population, shaped by region, 95% ellipses
-# either per region ("region") or per population ("pop").
-plot_pca <- function(pca_obj, ellipse = c("region", "pop"), pc = c(1, 2)) {
+# either per region ("region") or per population ("pop"). With
+# label_regions = TRUE, each region name is written above its group of points.
+plot_pca <- function(pca_obj, ellipse = c("region", "pop"), pc = c(1, 2),
+                     label_regions = FALSE) {
     ellipse <- match.arg(ellipse)
     d <- pca_obj$data; eig <- pca_obj$eig
     d$x <- d[[paste0("PC", pc[1])]]; d$y <- d[[paste0("PC", pc[2])]]
@@ -157,12 +159,20 @@ plot_pca <- function(pca_obj, ellipse = c("region", "pop"), pc = c(1, 2)) {
                               aes(group = pop, colour = pop), level = 0.95,
                               linewidth = 0.3, show.legend = FALSE)
     }
+    if (label_regions && length(regs) > 1) {
+        yr  <- diff(range(d$y))
+        lab <- do.call(rbind, lapply(split(d, d$region), function(z)
+            data.frame(region = z$region[1], x = mean(z$x), y = max(z$y) + 0.06 * yr)))
+        p <- p + geom_text(data = lab, aes(x, y, label = region),
+                           colour = REGION_COLORS[as.character(lab$region)],
+                           fontface = "bold", size = 2.6, inherit.aes = FALSE)
+    }
     p + geom_point(aes(fill = pop, shape = region, colour = pop),
                    size = 1.3, alpha = 0.85, stroke = 0.2) +
         scale_colour_manual(values = c(POP_COLORS, REGION_COLORS),
                             breaks = pops, name = "Population") +
         scale_fill_manual(values = POP_COLORS, guide = "none") +
-        scale_shape_manual(values = REGION_SHAPES[regs], name = "Zone") +
+        scale_shape_manual(values = REGION_SHAPES[regs], name = "Region") +
         labs(x = sprintf("PC%d (%.2f%%)", pc[1], eig[pc[1]]),
              y = sprintf("PC%d (%.2f%%)", pc[2], eig[pc[2]])) +
         guides(colour = guide_legend(override.aes = list(size = 2, shape = 16),
