@@ -33,9 +33,11 @@ ZONES <- list(
     naujaat = list(name = "Naujaat", K = 5, pal = PALETTE_NAUJAAT, bam = file.path(INFO, "naujaat.bamlist"),
                    xlim = c(-87.5, -84.0), ylim = c(65.85, 67.15), xbr = c(-87, -86, -85, -84),
                    town = c(-86.244657, 66.528295),
+                   town_nudge = c(0.45, 0.15),   # town label away from TIN and SUP
+                   scale_loc = "bl",             # scale bar away from WHI
                    # bar order of the admixture plot (panel f) only; maps and
                    # PCA keep the geographic order of fig_common.R
-                   admix_order = c("SUP", "NOP", "PAM", "KGJ", "ITI", "TIN", "WHI")))
+                   admix_order = c("SUP", "TIN", "NOP", "PAM", "KGJ", "ITI", "WHI")))
 
 bm <- load_basemap(SHP_DIR, c(-93, -83), c(62, 68), tol = 0.002, rivers = TRUE)
 
@@ -50,7 +52,9 @@ zone_map <- function(z) {
         geom_point(data = town, aes(lon, lat), shape = 18, size = 2.5) +
         geom_text_repel(data = town, aes(lon, lat, label = name), size = 2.6,
                         fontface = "italic", colour = "grey20", seed = 2,
-                        box.padding = 0.5) +
+                        box.padding = 0.5,
+                        nudge_x = if (is.null(z$town_nudge)) 0 else z$town_nudge[1],
+                        nudge_y = if (is.null(z$town_nudge)) 0 else z$town_nudge[2]) +
         geom_point(data = s, aes(lon, lat, colour = pop),
                    shape = REGION_SHAPES[z$name], size = 2.6) +
         geom_label_repel(data = s, aes(lon, lat, label = pop), size = 3.0,
@@ -66,7 +70,7 @@ zone_map <- function(z) {
         theme(panel.border = element_rect(fill = NA, linewidth = 0.4),
               plot.title = element_text(face = "bold", size = 8, hjust = 0.5),
               axis.text = element_text(size = 6))
-    add_scalebar(p)
+    add_scalebar(p, location = if (is.null(z$scale_loc)) "br" else z$scale_loc)
 }
 
 panels <- lapply(names(ZONES), function(k) {

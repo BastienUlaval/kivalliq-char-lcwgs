@@ -67,9 +67,7 @@ export MIN_MAF=0.05          # Minimum allele frequency
 export PERCENT_IND=0.50      # Minimum proportion of individuals with data
 export MIN_DEPTH=1           # Minimum read depth per individual
 export MAX_DEPTH_FACTOR=8    # Max depth = N_IND * factor (removes paralogs/repeats)
-export PVAL_THRESHOLD=0.001  # ngsParalog deviant p-value (BH-corrected); also
-                              # reused as the SNP_pval for the triangle-plot
-                              # diagnostic SNP panel (10B_triangle_call_sites.sh)
+export PVAL_THRESHOLD=0.001  # ngsParalog deviant p-value (BH-corrected)
 
 # -----------------------------------------------------------------------------
 # LD PRUNING PARAMETERS
@@ -124,8 +122,9 @@ export LD_DIR="${BASE_DIR}/03C_ld_pruning"
 export PCA_DIR="${BASE_DIR}/04_pca"
 export ADMIX_DIR="${BASE_DIR}/05_admixture"
 export FST_DIR="${BASE_DIR}/07_fst"
-export THETA_DIR="${BASE_DIR}/08_thetas"
-export IBD_DIR="${BASE_DIR}/14_ibd"
+export THETA_DIR="${BASE_DIR}/08_thetas"          # unmasked thetas (not used in the manuscript)
+export THETA_MASKED_DIR="${BASE_DIR}/08_thetas_masked"   # 07_thetas.sh on the deviant-masked genome
+export IBD_DIR="${BASE_DIR}/14_ibd_marmap"   # 14D distances + 14C Mantel tables
 export FIG_DIR="${BASE_DIR}/99_figures"
 export TABLE_DIR="${BASE_DIR}/99_tables"
 export LOG_DIR="${BASE_DIR}/logs"

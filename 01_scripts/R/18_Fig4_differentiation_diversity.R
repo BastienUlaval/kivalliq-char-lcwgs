@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 # =============================================================================
-# 18_Fig6_differentiation_diversity.R — Figure 6 (Heredity)
+# 18_Fig4_differentiation_diversity.R — Figure 4 (Heredity)
 #   (a) Sampling design (zones)
 #   (b) Pairwise weighted FST within and between zones
 #   (c) Nucleotide diversity (pi) per population
@@ -11,6 +11,8 @@
 # (management-unit cards), the figure title, and the partial-Mantel block.
 # Four panels -> counts as one display item at Heredity.
 # Regression line drawn only where the Mantel test is significant (p < 0.05).
+# Naujaat panel: Mantel with and without PAM (PAM drains north into Committee
+# Bay); the line is fitted on the six populations without PAM.
 #
 # Inputs:
 #   <base_dir>/99_tables/main/Table_Diversity.csv   Pop, Region, pi
@@ -19,11 +21,11 @@
 #   <base_dir>/14_ibd/Table_IBD_Mantel.csv          Group, Distance, Mantel_r, Mantel_p
 #
 # Usage:
-#   Rscript 18_Fig6_differentiation_diversity.R <base_dir> <shp_dir> [<r_lib_path>]
-#   Output: <base_dir>/99_figures/heredity/Fig6_differentiation_diversity.{pdf,png,tiff}
+#   Rscript 18_Fig4_differentiation_diversity.R <base_dir> <shp_dir> [<r_lib_path>]
+#   Output: <base_dir>/99_figures/heredity/Fig4_differentiation_diversity.{pdf,png,tiff}
 # =============================================================================
 args <- commandArgs(trailingOnly = TRUE)
-if (length(args) < 2) stop("Usage: Rscript 18_Fig6_differentiation_diversity.R <base_dir> <shp_dir> [<r_lib_path>]")
+if (length(args) < 2) stop("Usage: Rscript 18_Fig4_differentiation_diversity.R <base_dir> <shp_dir> [<r_lib_path>]")
 BASE_DIR <- args[1]; SHP_DIR <- args[2]
 if (length(args) >= 3) .libPaths(args[3])
 script_dir <- dirname(normalizePath(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
@@ -31,7 +33,12 @@ source(file.path(script_dir, "fig_common.R"))
 suppressPackageStartupMessages(library(sf))
 
 TABLE_DIR <- file.path(BASE_DIR, "99_tables", "main")
-IBD_DIR   <- file.path(BASE_DIR, "14_ibd")
+# IBD folder: 14_ibd_marmap = marine distances of 14D_marmap_distances.R
+# (mouth to mouth, PAM routed north, HOR + 402 km) and Mantel tables of 14C.
+# IBD_DIR may be absolute (as exported by config/00_config.sh) or relative.
+IBD_DIR   <- Sys.getenv("IBD_DIR", "14_ibd_marmap")
+if (!grepl("^/", IBD_DIR)) IBD_DIR <- file.path(BASE_DIR, IBD_DIR)
+PAM_COL   <- "#B2182B"   # pairs that include PAM (its drainage flows north)
 FIG_DIR   <- file.path(BASE_DIR, "99_figures", "heredity")
 ALPHA     <- 0.05
 
@@ -114,19 +121,61 @@ stats$scope <- factor(stats$label, levels = scopes$label)
 stats$txt <- sprintf("r = %.2f\n%s", stats$Mantel_r,
                      ifelse(stats$Mantel_p < 0.001, "p < 0.001",
                             sprintf("p = %.2f", stats$Mantel_p)))
+fmt_p <- function(p) ifelse(p < 0.001, "p < 0.001",
+                       ifelse(p < 0.01, sprintf("p = %.3f", p), sprintf("p = %.2f", p)))
+stats$txt <- sprintf("r = %.2f\n%s", stats$Mantel_r, fmt_p(stats$Mantel_p))
 sig <- as.character(stats$scope[stats$Mantel_p < ALPHA])
 col_map <- setNames(scopes$col, scopes$label)
+
+# Naujaat without PAM: PAM drains north into Committee Bay (Ross Inlet), so its
+# current marine route differs from the six populations that drain into
+# Repulse Bay. Both tests are shown; the regression line uses the six only.
+mantel_pairs <- function(d) {
+    pops <- sort(unique(c(d$Pop1, d$Pop2)))
+    f <- g <- matrix(0, length(pops), length(pops), dimnames = list(pops, pops))
+    for (i in seq_len(nrow(d))) {
+        f[d$Pop1[i], d$Pop2[i]] <- f[d$Pop2[i], d$Pop1[i]] <- d$Fst_lin[i]
+        g[d$Pop1[i], d$Pop2[i]] <- g[d$Pop2[i], d$Pop1[i]] <- d$Hydro_km[i]
+    }
+    set.seed(1)
+    vegan::mantel(as.dist(f), as.dist(g), permutations = 9999)
+}
+nj_lab <- scopes$label[scopes$group == "Naujaat"]
+nj_np  <- pw[pw$Comparison == "Naujaat" & pw$Pop1 != "PAM" & pw$Pop2 != "PAM", ]
+m_np   <- mantel_pairs(nj_np)
+cat(sprintf("Naujaat without PAM: r = %.3f, p = %.4f\n", m_np$statistic, m_np$signif))
+i_nj <- which(stats$group == "Naujaat")
+stats$txt[i_nj] <- sprintf("with PAM: r = %.2f, %s\nwithout PAM: r = %.2f, %s",
+                           stats$Mantel_r[i_nj], fmt_p(stats$Mantel_p[i_nj]),
+                           m_np$statistic, fmt_p(m_np$signif))
+sig <- setdiff(sig, nj_lab)
+nj_sig <- m_np$signif < ALPHA
+
+# Pairs that include PAM, highlighted in every panel
+ibd$pam <- ibd$Pop1 == "PAM" | ibd$Pop2 == "PAM"
+
+# Label only in the panels that contain pairs with PAM
+pam_lab <- data.frame(scope = factor(unique(as.character(ibd$scope[ibd$pam])), levels = levels(ibd$scope)),
+                      label = "\u25B2 pairs with PAM")
+
+# Regression lines: all pairs in significant panels; Naujaat without PAM
+fit_dat <- rbind(ibd[ibd$scope %in% sig, ],
+                 if (nj_sig) ibd[ibd$scope == nj_lab & !ibd$pam, ])
 p_d <- ggplot(ibd, aes(Hydro_km, Fst_lin, colour = scope)) +
-    geom_point(size = 0.9, alpha = 0.75) +
-    geom_smooth(data = ibd[ibd$scope %in% sig, ], method = "lm", formula = y ~ x,
+    geom_point(data = ibd[!ibd$pam, ], size = 0.9, alpha = 0.75) +
+    geom_point(data = ibd[ibd$pam, ], colour = PAM_COL, shape = 17, size = 1.3) +
+    geom_smooth(data = fit_dat, method = "lm", formula = y ~ x,
                 se = TRUE, linewidth = 0.5, alpha = 0.15,
                 aes(fill = scope)) +
     geom_text(data = stats, aes(x = -Inf, y = Inf, label = txt), inherit.aes = FALSE,
               hjust = -0.1, vjust = 1.2, size = 2.3, lineheight = 0.9) +
+    geom_text(data = pam_lab, aes(x = Inf, y = -Inf, label = label), inherit.aes = FALSE,
+              colour = PAM_COL, hjust = 1.05, vjust = -0.6, size = 2.1) +
     facet_wrap(~ scope, nrow = 1, scales = "free") +
+    scale_y_continuous(expand = expansion(mult = c(0.05, 0.25))) +   # room for the r / p text
     scale_colour_manual(values = col_map, guide = "none") +
     scale_fill_manual(values = col_map, guide = "none") +
-    labs(x = "Hydrographic distance (km)",
+    labs(x = "Marine distance (km)",
          y = expression(italic(F)[ST]/(1 - italic(F)[ST]))) +
     theme_hered() +
     theme(panel.border = element_rect(fill = NA, linewidth = 0.3))
@@ -136,4 +185,4 @@ fig6 <- (p_a | p_b | p_c) / p_d +
     plot_layout(heights = c(1, 0.9)) +
     plot_annotation(tag_levels = "a") &
     theme(plot.tag = element_text(face = "bold", size = 10))
-save_fig(fig6, FIG_DIR, "Fig6_differentiation_diversity", WIDTH_2COL, WIDTH_2COL * 0.62)
+save_fig(fig6, FIG_DIR, "Fig4_differentiation_diversity", WIDTH_2COL, WIDTH_2COL * 0.62)

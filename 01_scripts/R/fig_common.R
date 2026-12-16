@@ -2,7 +2,7 @@
 # fig_common.R — shared settings for the Heredity figures (Kivalliq charr)
 #
 # Sourced by 15_Fig1_map.R, 16_Fig2_global_structure.R,
-# 17_Fig3_regional_structure.R and 18_Fig6_differentiation_diversity.R.
+# 17_Fig3_regional_structure.R and 18_Fig4_differentiation_diversity.R.
 #
 # Changes compared with the earlier scripts (JS comments on Draft 6):
 #   - one GEOGRAPHIC population order used in every figure (c149)
@@ -27,7 +27,7 @@ suppressPackageStartupMessages({
 # White Island to the northernmost lake (PAM). Edit here only.
 POP_ORDER_GEO <- c("HOR",
                    "CRB", "DIA", "MEL", "AUL", "AKL",
-                   "WHI", "ITI", "TIN", "KGJ", "SUP", "NOP", "PAM")
+                   "WHI", "ITI", "KGJ", "SUP", "TIN", "NOP", "PAM")
 
 POP_REGION <- c(HOR = "Baker Lake",
                 CRB = "Rankin Inlet", DIA = "Rankin Inlet", MEL = "Rankin Inlet",
@@ -95,10 +95,10 @@ SITES <- data.frame(
             "ITI","KGJ","NOP","PAM","TIN","SUP","WHI"),
     lon = c(-91.3071148, -91.3700786, -92.333333, -92.44444, -92.116667,
             -97.933631, -84.4652392, -85.254424, -86.883333, -87.055555,
-            -84.4398478, -86.716667, -85.0426395),
+            -86.733333, -86.716667, -85.0426395),
     lat = c(62.8372049, 62.8118048, 62.466667, 62.833333, 62.866667,
             64.723358, 66.311737, 66.459357, 66.633333, 67.083333,
-            66.3826439, 66.383333, 65.96663))
+            66.516667, 66.383333, 65.96663))
 SITES$region <- factor(POP_REGION[SITES$pop], levels = REGION_ORDER)
 SITES$pop    <- factor(SITES$pop, levels = POP_ORDER_GEO)
 
@@ -141,8 +141,10 @@ load_pca <- function(prefix, bamlist) {
 }
 
 # PCA panel: points coloured by population, shaped by region, 95% ellipses
-# either per region ("region") or per population ("pop").
-plot_pca <- function(pca_obj, ellipse = c("region", "pop"), pc = c(1, 2)) {
+# either per region ("region") or per population ("pop"). With
+# label_regions = TRUE, each region name is written above its group of points.
+plot_pca <- function(pca_obj, ellipse = c("region", "pop"), pc = c(1, 2),
+                     label_regions = FALSE) {
     ellipse <- match.arg(ellipse)
     d <- pca_obj$data; eig <- pca_obj$eig
     d$x <- d[[paste0("PC", pc[1])]]; d$y <- d[[paste0("PC", pc[2])]]
@@ -157,12 +159,20 @@ plot_pca <- function(pca_obj, ellipse = c("region", "pop"), pc = c(1, 2)) {
                               aes(group = pop, colour = pop), level = 0.95,
                               linewidth = 0.3, show.legend = FALSE)
     }
+    if (label_regions && length(regs) > 1) {
+        yr  <- diff(range(d$y))
+        lab <- do.call(rbind, lapply(split(d, d$region), function(z)
+            data.frame(region = z$region[1], x = mean(z$x), y = max(z$y) + 0.06 * yr)))
+        p <- p + geom_text(data = lab, aes(x, y, label = region),
+                           colour = REGION_COLORS[as.character(lab$region)],
+                           fontface = "bold", size = 2.6, inherit.aes = FALSE)
+    }
     p + geom_point(aes(fill = pop, shape = region, colour = pop),
                    size = 1.3, alpha = 0.85, stroke = 0.2) +
         scale_colour_manual(values = c(POP_COLORS, REGION_COLORS),
                             breaks = pops, name = "Population") +
         scale_fill_manual(values = POP_COLORS, guide = "none") +
-        scale_shape_manual(values = REGION_SHAPES[regs], name = "Zone") +
+        scale_shape_manual(values = REGION_SHAPES[regs], name = "Region") +
         labs(x = sprintf("PC%d (%.2f%%)", pc[1], eig[pc[1]]),
              y = sprintf("PC%d (%.2f%%)", pc[2], eig[pc[2]])) +
         guides(colour = guide_legend(override.aes = list(size = 2, shape = 16),

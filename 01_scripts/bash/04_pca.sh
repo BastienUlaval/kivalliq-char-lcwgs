@@ -42,7 +42,10 @@ run_pcangsd() {
         -threads $NB_CPU \
         -iter 200 \
         -tole 1e-5 \
-        -sites_save
+        -sites_save 2>&1 | tee "${out_prefix}.pcangsd.log"
+
+    # Number of PCs retained by the MAP test (used to check K = 1 in Rankin Inlet)
+    grep -i "MAP" "${out_prefix}.pcangsd.log" | sed "s/^/  /" || true
 
     if [[ -f "${out_prefix}.cov" ]]; then
         log_msg "  Covariance matrix created."

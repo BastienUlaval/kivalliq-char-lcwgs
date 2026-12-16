@@ -1,9 +1,21 @@
 #!/bin/bash
 # =============================================================================
-# 07_thetas.sh -- Population diversity statistics (Watterson's theta, pi, Tajima's D)
-# FIX: Uses $REALSFS_PATH saf2theta instead of angsd -doThetas (no BAM re-reading)
-# Features: skips existing SAF/SFS/thetas, -rf consistency
-# Submit: sbatch 01_scripts/bash/07_thetas.sh
+# 07_thetas.sh -- Diversity statistics (Watterson's theta, pi, Tajima's D)
+#   on the DEVIANT-MASKED genome.
+#
+# Settings follow X. Dallaire's pipeline (xav9536/angsd_pipeline, 08_thetas_by_pop.sh):
+#   -dosaf 5 -doMajorMinor 4 -ref genome_masked_deviants.fasta
+# -dosaf 5 is needed for ANGSD to apply the polarisation (-doMajorMinor 4) and
+# to skip the masked (N) positions. With the reference as ancestral state,
+# theta_W, pi and Tajima's D are valid (Fay's H is not).
+#
+# Requires the masked genome from 08_mask_deviants.sh.
+# Outputs: 08_thetas_masked/ and the "thetas_masked" figure/table folders.
+# Submit one job per population (they run in parallel and fit the 7-day limit):
+#   for P in $ALL_POPS; do
+#     sbatch --export=ALL,POP_ONLY=$P -J 07_$P 01_scripts/bash/07_thetas.sh
+#   done
+# Without POP_ONLY, all populations are processed one after the other.
 # =============================================================================
 #SBATCH -J "07_thetas"
 #SBATCH -o logs/07_thetas_%j.out
@@ -22,14 +34,14 @@ ulimit -S -n 2048
 NB_CPU=10
 NSITES=5000000
 
-# Use masked ancestral genome for thetas
-ANC="${INFO_DIR}/genome_masked.fasta"
-if [[ ! -f "$ANC" ]]; then
-    ANC="${INFO_DIR}/genome.fasta"
-    log_msg "WARNING: Masked genome unavailable, using reference as ancestral"
-fi
+# Deviant-masked reference (written by 08_mask_deviants.sh). Stop if missing:
+# never fall back silently to the unmasked genome.
+MASKED="${INFO_DIR}/genome_masked_deviants.fasta"
+require_file "$MASKED" "deviant-masked genome"
+[[ -s "${MASKED}.fai" ]] || { module load samtools 2>/dev/null || true; samtools faidx "$MASKED"; }
+THETA_DIR="${BASE_DIR}/08_thetas_masked"
 
-POPS_ARRAY=($ALL_POPS)
+POPS_ARRAY=(${POP_ONLY:-$ALL_POPS})
 mkdir -p "${THETA_DIR}"
 
 for POP in "${POPS_ARRAY[@]}"; do
@@ -51,8 +63,8 @@ for POP in "${POPS_ARRAY[@]}"; do
         log_msg "  Computing SAF (all sites, no MAF filter)..."
 
         angsd -P $NB_CPU -underFlowProtect 1 \
-          -doSaf 1 -GL 2 -doMajorMinor 5 -doCounts 1 \
-          -anc "$ANC" \
+          -doSaf 5 -GL 2 -doMajorMinor 4 -doCounts 1 \
+          -ref "$MASKED" \
           -rf "${INFO_DIR}/regions_nosex.txt" \
           -remove_bads 1 -minMapQ 30 -minQ 20 \
           -minInd "$MIN_IND" -setMaxDepth "$MAX_DEPTH" -setMinDepthInd "$MIN_DEPTH" \
@@ -81,7 +93,7 @@ for POP in "${POPS_ARRAY[@]}"; do
 
         $REALSFS_PATH "$SAF_IDX" \
             -P $NB_CPU -nSites $NSITES -maxIter 50 \
-            > "$SFS_RAW" 2>> logs/08_thetas_realSFS.log
+            > "$SFS_RAW" 2>> logs/07_thetas_realSFS.log
 
         "$RSCRIPT" 01_scripts/R/sum_sfs.R "$SFS_RAW"
 
@@ -136,7 +148,7 @@ log_msg "Generating diversity summary table and figures..."
 "$RSCRIPT" 01_scripts/R/plot_thetas.R \
     "${THETA_DIR}" \
     "${INFO_DIR}/pop.txt" \
-    "${FIG_DIR}/main" \
-    "${TABLE_DIR}/main" 2>&1 | tee -a logs/08_thetas_R.log
+    "${FIG_DIR}/thetas_masked" \
+    "${TABLE_DIR}/thetas_masked" 2>&1 | tee -a logs/07_thetas_R.log
 
 log_msg "=== THETAS COMPLETE ==="
