@@ -1,0 +1,22 @@
+{
+  "title": "Kivalliq Arctic char lcWGS pipeline: scripts for 'Fine-scale structure of a postglacial Atlantic-Arctic contact zone in anadromous Arctic char (Salvelinus alpinus), western Hudson Bay, Nunavut, Canada'",
+  "description": "Scripts (SLURM/bash, R and Python) behind the analyses, figures and tables of the manuscript submitted to Heredity: genotype likelihoods (ANGSD), paralog filtering, LD pruning, PCA, NGSadmix, FST, isolation by marine distance, D-statistics, hybrid index from ancestry-informative sites, mitochondrial lineage and nucleotide diversity for 405 anadromous Arctic char from 13 Kivalliq locations (Nunavut, Canada).",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {"name": "Rubin, Bastien", "affiliation": "Institut de Biologie Intégrative et des Systèmes (IBIS), Université Laval", "orcid": "0009-0003-9277-3587"},
+    {"name": "Lecomte, Laurie", "affiliation": "Plateforme de Bio-Informatique de l'IBIS, Université Laval"},
+    {"name": "Faulkner, Connor W.", "affiliation": "Fisheries and Oceans Canada"},
+    {"name": "Olsen, Amanda", "affiliation": "Fisheries and Oceans Canada", "orcid": "0009-0001-6023-1906"},
+    {"name": "Wiens, Lauren N.", "affiliation": "Fisheries and Oceans Canada"},
+    {"name": "Babin, Charles", "affiliation": "Institut de Biologie Intégrative et des Systèmes (IBIS), Université Laval"},
+    {"name": "Dallaire, Xavier", "affiliation": "Institut de Biologie Intégrative et des Systèmes (IBIS), Université Laval", "orcid": "0000-0003-2375-561X"},
+    {"name": "Normandeau, Eric", "affiliation": "Plateforme de Bio-Informatique de l'IBIS, Université Laval"},
+    {"name": "Harris, Les N.", "affiliation": "Fisheries and Oceans Canada"},
+    {"name": "Moore, Jean-Sébastien", "affiliation": "Institut de Biologie Intégrative et des Systèmes (IBIS), Université Laval"}
+  ],
+  "keywords": ["Salvelinus alpinus", "Arctic char", "introgression", "low-coverage whole-genome sequencing", "ANGSD", "population genomics", "Nunavut"],
+  "related_identifiers": [
+    {"identifier": "10.5061/dryad.9ghx3fg0k", "relation": "isSupplementTo", "scheme": "doi"}
+  ]
+}
