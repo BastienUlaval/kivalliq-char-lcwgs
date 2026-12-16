@@ -1,8 +1,9 @@
-# Kivalliq Arctic Charr lcWGS pipeline
+# Kivalliq Arctic char lcWGS pipeline
 
 Population genomics pipeline for the manuscript *Fine-scale structure of a
-postglacial Atlantic-Arctic contact zone in anadromous Arctic Charr
-(Salvelinus alpinus), western Hudson Bay* (submitted to *Heredity*). The study
+postglacial Atlantic-Arctic contact zone in anadromous Arctic char
+(Salvelinus alpinus), western Hudson Bay, Nunavut, Canada* (submitted to
+*Heredity*). The study
 covers 13 populations (405 individuals) in the Kivalliq region, Nunavut,
 sequenced by low-coverage whole-genome sequencing (mean 2.13×).
 
